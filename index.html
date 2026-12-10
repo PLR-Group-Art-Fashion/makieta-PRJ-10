@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ważne maile · Księgowość · Pako Lorente</title>
+<!-- Makieta „Ważne maile” — wersja dla użytkownika (bez ekranu „O rozwiązaniu”; wersja dla zespołu AI: ../POT-65-wazne-maile).
+     Styl: Pako Lorente wg pulpit/.claude/rules/styl.md — monochrom, zero zaokrągleń i cieni, Pako Lorente Sans + DM Sans, offline.
+     Dane maili, kontrahentów i kwot są PRZYKŁADOWE. -->
+<link rel="icon" href="marka/favicon.png">
+<link rel="preload" href="marka/Pako-Lorente-Sans-Regular.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="marka/DMSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Pako Lorente Sans";src:url(marka/Pako-Lorente-Sans-Regular.otf) format("opentype");font-weight:400;font-display:block}
+@font-face{font-family:"DM Sans";src:url(marka/DMSans-latin-ext.woff2) format("woff2");font-weight:100 1000;font-display:block;
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"DM Sans";src:url(marka/DMSans-latin.woff2) format("woff2");font-weight:100 1000;font-display:block;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ===== TOKENY PAKO LORENTE (jak w pulpicie) ===== */
+:root{
+  --brand:#000; --brand-dk:#333; --brand-2:#777; --brand-3:#10AC82; --on-brand:#fff;
+  --bg:#F4F4F4; --surface:#fff; --surface-2:#F1F1F1;
+  --border:#DDD; --border-strong:#999;
+  --text:#000; --text-2:#777; --text-3:#999; --silver:#C4C7C8;
+  --ok:#38B759; --ok-bg:#EEF8F0; --warn:#B08A2E; --warn-bg:#F8F3E6; --err:#E35C5C; --err-bg:#FCEEEE;
+  --info:#333; --info-bg:#F1F1F1;
+  --font:"DM Sans",sans-serif; --font-naglowek:"Pako Lorente Sans","DM Sans",sans-serif;
+  --menu:232px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;border-radius:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:500 14px/1.45 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3,h4{font-family:var(--font-naglowek);font-weight:400;text-transform:uppercase;letter-spacing:.05em;margin:0}
+.caps{text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:600}
+.muted{color:var(--text-2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== powłoka: menu boczne | treść | panel ===== */
+.app{display:grid;grid-template-columns:var(--menu) 1fr;min-height:100vh}
+.menu{background:var(--brand);color:var(--on-brand);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.menu .glowa{padding:20px 18px 18px;border-bottom:1px solid #222}
+.menu .glowa img{width:100%;max-width:180px;display:block}
+.menu .glowa .dzial{font-family:var(--font-naglowek);letter-spacing:.22em;font-size:11px;margin-top:12px;color:var(--silver)}
+.menu .skrzynka{margin:14px 12px 6px;border:1px solid #333;padding:10px 12px}
+.menu .skrzynka .caps{color:var(--text-3);font-size:10px}
+.menu .skrzynka b{display:block;font-weight:600;font-size:13px;margin-top:2px;word-break:break-all}
+.menu .skrzynka span{font-size:12px;color:var(--silver)}
+.menu nav{display:flex;flex-direction:column;padding:8px 0}
+.menu nav button{display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--silver);padding:0 18px;height:44px;text-align:left;
+  text-transform:uppercase;letter-spacing:.09em;font-size:12px;font-weight:600;box-shadow:none}
+.menu nav button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+.menu nav button .licz{margin-left:auto;min-width:28px;text-align:right;font-size:12px;color:var(--text-3)}
+.menu nav button:hover{color:#fff}
+.menu nav button[aria-current="true"]{background:#222;color:#fff;box-shadow:inset 3px 0 0 #fff}
+.menu nav button[aria-current="true"] .licz{color:#fff}
+.menu .stopka{margin-top:auto;padding:14px 18px;border-top:1px solid #222;font-size:11px;color:var(--text-3);line-height:1.5}
+.menu .stopka b{color:var(--silver);font-weight:600}
+
+main{min-width:0;padding:22px 26px 60px}
+.pasek{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.pasek h1{font-size:22px}
+.pasek .pod{color:var(--text-2);font-size:13px;margin-top:4px}
+.demo{display:inline-block;border:1px solid var(--border-strong);background:#fff;padding:2px 8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--text-2)}
+
+/* ===== komponenty pulpitu ===== */
+.card{background:var(--surface);border:1px solid var(--border);padding:14px 16px;margin-bottom:14px}
+.card h3{font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--brand);background:#fff;color:var(--brand);
+  padding:5px 14px;min-height:32px;font-weight:600;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;text-decoration:none}
+.btn:hover,.btn.glowny{background:var(--brand);color:var(--on-brand)}
+.btn.glowny:hover{background:var(--brand-dk)}
+.btn.maly{min-height:26px;padding:2px 10px;font-size:10.5px}
+.btn.cichy{border-color:var(--border);color:var(--text-2)}
+.btn.cichy:hover{background:var(--surface-2);color:var(--text);border-color:var(--border-strong)}
+.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border-strong);background:#fff;padding:1px 7px;font-size:10px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:#000}
+.pill.err{border-color:var(--err);background:var(--err-bg)} .pill.warn{border-color:var(--warn);background:var(--warn-bg)}
+.pill.ok{border-color:var(--ok);background:var(--ok-bg)} .pill.ciemna{background:#000;border-color:#000;color:#fff}
+.banner{padding:9px 12px;font-size:13px;margin-bottom:14px;background:var(--info-bg);border-left:4px solid var(--info)}
+.banner.ok{background:var(--ok-bg);border-left-color:var(--ok)} .banner.warn{background:var(--warn-bg);border-left-color:var(--warn)}
+.banner b{font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--brand)}
+.seg button{border:0;background:#fff;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border-left:1px solid var(--brand)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:#000;color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--text-2);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--brand);white-space:nowrap}
+.tbl th.sort{cursor:pointer;user-select:none} .tbl th.sort:hover{color:#000}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.tbl tr:hover td{background:#FAFAFA}
+.tbl .num{text-align:right;white-space:nowrap}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:5px 10px;font-size:13px;margin:0}
+.kv dt{color:var(--text-2)} .kv dd{margin:0;font-weight:600}
+
+/* ===== liczniki ===== */
+.liczniki{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--border);background:#fff;margin-bottom:14px}
+.licznik{padding:14px 16px;border-left:1px solid var(--border)}
+.licznik:first-child{border-left:0;background:#000;color:#fff}
+.licznik .caps{color:var(--text-2)} .licznik:first-child .caps{color:var(--silver)}
+.licznik .wart{font-family:var(--font-naglowek);font-size:28px;line-height:1.1;margin-top:6px}
+.licznik .op{font-size:12px;color:var(--text-2);margin-top:2px}
+.licznik:first-child .op{color:var(--silver)}
+.licznik .op b{color:var(--text)} .licznik:first-child .op b{color:#fff}
+
+/* ===== lista ważnych ===== */
+.uklad{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+.filtry{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filtry button{border:1px solid var(--border);background:#fff;padding:4px 10px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.filtry button span{color:var(--text-3);margin-left:4px}
+.filtry button[aria-pressed="true"]{border-color:#000;background:#000;color:#fff}
+.filtry button[aria-pressed="true"] span{color:var(--silver)}
+.grupa{margin-bottom:16px}
+.grupa > h4{font-size:12px;padding:0 0 6px;border-bottom:1px solid #000;display:flex;gap:8px;align-items:center}
+.grupa > h4 .ile{font-family:var(--font);font-weight:700;color:var(--text-2);letter-spacing:.06em;font-size:11px}
+.mail{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:0 12px;background:#fff;border:1px solid var(--border);border-top:0;cursor:pointer;transition:background .15s}
+.grupa > h4 + .mail{border-top:1px solid var(--border)}
+.mail:hover{background:#FAFAFA}
+.mail[aria-selected="true"]{box-shadow:inset 0 0 0 2px #000}
+.mail .pas{background:var(--silver)} .mail.pilne .pas{background:var(--err)} .mail.wkrotce .pas{background:var(--warn)}
+.mail .tresc{padding:10px 0;min-width:0}
+.mail .od{font-size:12px;color:var(--text-2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mail .od b{color:#000;font-weight:700}
+.mail .temat{font-weight:700;margin:2px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail .dlaczego{font-size:12px;color:var(--text-2)}
+.mail .dlaczego::before{content:"Dlaczego ważne: ";color:var(--text-3);text-transform:uppercase;letter-spacing:.07em;font-size:10px;font-weight:700}
+.mail .prawa{padding:10px 12px 10px 0;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mail .kiedy{font-size:12px;color:var(--text-2);white-space:nowrap}
+.pusto{padding:30px;text-align:center;color:var(--text-2);background:#fff;border:1px dashed var(--border-strong)}
+
+/* ===== panel szczegółów ===== */
+.detal{position:sticky;top:22px;background:#fff;border:1px solid var(--border)}
+.detal .gora{padding:14px 16px;border-bottom:1px solid var(--border)}
+.detal .gora h3{font-size:14px;line-height:1.35;margin:6px 0 4px;text-transform:none;letter-spacing:.01em}
+.detal .sekcja{padding:12px 16px;border-bottom:1px solid var(--border)}
+.detal .sekcja h4{font-size:11px;margin-bottom:8px;color:var(--text-2)}
+.detal .cytat{font-size:13px;line-height:1.5;border-left:3px solid var(--silver);padding:2px 0 2px 10px;color:#222}
+.detal .cytat mark{background:#000;color:#fff;padding:0 3px}
+.detal .akcje{padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px}
+.detal .zal{display:flex;gap:10px;align-items:center;border:1px solid var(--border);padding:8px 10px;font-size:12px}
+.detal .zal .ik{width:30px;height:36px;border:1px solid #000;display:grid;place-items:center;font-size:9px;font-weight:700;letter-spacing:.06em}
+.detal .puste{padding:40px 20px;text-align:center;color:var(--text-2);font-size:13px}
+
+/* ===== faktury ===== */
+.suma{display:flex;gap:0;border:1px solid var(--border);background:#fff;margin-bottom:14px}
+.suma > div{padding:12px 16px;border-left:1px solid var(--border);flex:1}
+.suma > div:first-child{border-left:0}
+.suma .wart{font-family:var(--font-naglowek);font-size:20px;margin-top:4px}
+
+/* ===== szukaj ===== */
+.szukajka{display:flex;border:1px solid #000;background:#fff}
+.szukajka input{flex:1;border:0;padding:12px 14px;font-size:15px;outline:none;min-width:0}
+.szukajka .btn{border:0;border-left:1px solid #000;min-height:auto}
+.podpowiedzi{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.podpowiedzi button{border:1px dashed var(--border-strong);background:transparent;padding:4px 10px;font-size:12px;color:var(--text-2)}
+.podpowiedzi button:hover{border-style:solid;color:#000;border-color:#000}
+.zrozumialem{font-size:12px;color:var(--text-2);margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* ===== reguły ===== */
+.reguly{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.regula .lista{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);padding:3px 8px;font-size:12px;background:#fff}
+.tag button{border:0;background:none;padding:0;color:var(--text-3);font-size:14px;line-height:1}
+.tag button:hover{color:#000}
+.przel{position:relative;width:38px;height:20px;border:1px solid #000;background:#fff;flex:none}
+.przel::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;background:#000;transition:transform .15s var(--ease)}
+.przel[aria-pressed="true"]{background:#000}
+.przel[aria-pressed="true"]::after{background:#fff;transform:translateX(18px)}
+.wiersz-reg{display:flex;align-items:center;gap:10px}
+.dodaj{display:flex;gap:6px;margin-top:10px}
+.dodaj input{flex:1;border:1px solid var(--border-strong);padding:5px 8px;font-size:13px;min-width:0}
+
+/* ===== o rozwiązaniu ===== */
+.kroki{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid #000;background:#fff}
+.krok{padding:14px;border-left:1px solid var(--border);position:relative}
+.krok:first-child{border-left:0}
+.krok .nr{font-family:var(--font-naglowek);font-size:22px}
+.krok h4{font-size:11.5px;margin:6px 0 6px}
+.krok p{margin:0;font-size:12.5px;color:#333}
+.krok.czlowiek{background:#000;color:#fff} .krok.czlowiek p{color:var(--silver)}
+.dwie{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lista-pkt{margin:0;padding:0;list-style:none;font-size:13px}
+.lista-pkt li{padding:7px 0;border-bottom:1px solid var(--border);display:flex;gap:10px}
+.lista-pkt li:last-child{border-bottom:0}
+.lista-pkt li > span:first-child{flex:none;width:18px;color:var(--text-3);font-weight:700}
+/* ===== opcje AI ===== */
+.opcje{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #000;background:#fff}
+.opcja{padding:14px;border-left:1px solid var(--border);display:flex;flex-direction:column;gap:10px;min-width:0}
+.opcja:first-child{border-left:0}
+.glowa-op{display:flex;gap:10px;align-items:flex-start}
+.glowa-op .litera{flex:none;width:30px;height:30px;display:grid;place-items:center;background:#000;color:#fff;font-family:var(--font-naglowek);font-size:15px}
+.glowa-op h4{font-size:12px;margin:2px 0 3px}
+.glowa-op .muted{font-size:12px}
+.opcja .gdzie{font-size:12.5px;background:var(--surface-2);padding:8px 10px;border-left:3px solid #000}
+.opcja .gdzie .caps{display:block;color:var(--text-2);font-size:10px;margin-bottom:2px}
+.opcja ul{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.45}
+.opcja li{padding:3px 0 3px 18px;position:relative}
+.opcja .za li::before{content:"+";position:absolute;left:2px;font-weight:700;color:var(--ok)}
+.opcja .przeciw li::before{content:"−";position:absolute;left:2px;font-weight:700;color:var(--err)}
+.zrodlo{display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--text-3);margin-left:4px}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#000;color:#fff;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--ease);z-index:50;max-width:min(560px,90vw)}
+.toast.wid{opacity:1;transform:translate(-50%,0)}
+.toast button{background:none;border:0;color:#fff;text-decoration:underline;margin-left:10px;font-weight:700}
+
+/* ===== DEMO (wzór: Zbieracz app/onboarding/demo.js) — ramka kroku, dymek, okno; zero zaokrągleń, przyciemnienie ramką, nie cieniem ===== */
+.menu .demo-btn{display:flex;width:100%;margin-top:14px;border:1px solid #fff;background:#000;color:#fff;min-height:32px;padding:4px 12px;gap:8px;
+  align-items:center;justify-content:center;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.menu .demo-btn:hover{background:#fff;color:#000}
+.menu .demo-btn svg{width:12px;height:12px;fill:currentColor}
+.menu .demo-btn small{font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--text-3);font-size:11px}
+.menu .demo-btn:hover small{color:var(--text-2)}
+:root{--t-ruch:420ms cubic-bezier(.2,.8,.2,1)}
+#tspot{position:fixed;z-index:50;pointer-events:none;box-sizing:content-box;border:9999px solid rgb(0 0 0 / .55);margin:-9999px 0 0 -9999px;
+  left:0;top:0;transition:translate var(--t-ruch),width var(--t-ruch),height var(--t-ruch),opacity .26s;animation:t-tlo .35s ease-out}
+#tspot::after{content:"";position:absolute;inset:0;border:2px solid #fff}
+#tpop{position:fixed;z-index:52;left:0;top:0;width:360px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow-y:auto;padding:14px 16px;background:#fff;border:1px solid #000;
+  transition:translate var(--t-ruch),opacity .26s,transform .26s;animation:t-wejscie .3s var(--ease)}
+#tpop h3{margin:10px 0 0;font-size:14px;letter-spacing:.04em}
+#tpop p{margin:6px 0 0;line-height:1.5;font-size:13.5px}
+#tmodal{position:fixed;inset:0;z-index:54;display:flex;align-items:center;justify-content:center;padding:16px;background:rgb(0 0 0 / .55);animation:t-tlo .3s ease-out;transition:opacity .26s}
+#tmodal[hidden],#tpop[hidden],#tspot[hidden]{display:none}
+.t-okno{width:min(480px,100%);max-height:calc(100vh - 32px);overflow-y:auto;padding:20px 22px;background:#fff;border:1px solid #000;animation:t-okno .35s var(--ease)}
+.t-okno h2{margin:0 0 10px;font-size:18px}
+.t-okno p{margin:0 0 8px;line-height:1.5}
+.t-okno ol{margin:4px 0 10px;padding-left:20px;line-height:1.6;font-size:13px}
+.t-hl{border-bottom:2px solid #000}
+.t-cicho{font-size:12px;color:var(--text-2)}
+.t-glowa{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--text-2);letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.t-postep{height:3px;margin-top:8px;background:var(--border)}
+.t-postep i{display:block;height:100%;background:#000;transition:width .3s var(--ease)}
+.t-stopka{display:flex;align-items:center;gap:8px;margin-top:14px}
+.t-luz{flex:1}
+.t-stopka .btn svg{width:14px;height:14px}
+.t-klaw{font-size:11px;color:var(--text-3);margin-top:8px}
+.t-tresc{animation:t-tresc .3s ease-out}
+#tspot.znika,#tpop.znika,#tmodal.znika{opacity:0} #tpop.znika{transform:translateY(6px) scale(.98)}
+@keyframes t-tlo{from{opacity:0}}
+@keyframes t-wejscie{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes t-tresc{from{opacity:0;transform:translateY(4px)}}
+@keyframes t-okno{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){#tspot,#tpop{transition:opacity .15s!important;animation:t-tlo .15s!important}.t-tresc,.t-okno{animation:t-tlo .15s!important}}
+@media print{#tspot,#tpop,#tmodal{display:none!important}}
+
+@media (max-width:1180px){.uklad{grid-template-columns:1fr}.detal{position:static}.liczniki{grid-template-columns:repeat(3,1fr)}.licznik:nth-child(4){border-left:0}.kroki{grid-template-columns:1fr 1fr}.reguly,.dwie,.opcje{grid-template-columns:1fr}.opcja{border-left:0;border-top:1px solid var(--border)}.opcja:first-child{border-top:0}}
+@media (max-width:900px){#tpop{width:100vw;max-width:none;max-height:min(52dvh,420px);border-width:1px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+  html.w-demo main{padding-bottom:calc(var(--arkusz,0px) + 20px)}}
+@media (max-width:900px){.app{grid-template-columns:1fr}.menu{position:static;height:auto}.menu nav{flex-direction:row;overflow-x:auto}.menu .stopka,.menu .skrzynka{display:none}main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="menu">
+    <div class="glowa">
+      <img src="marka/pako-lorente-logo-white.png" alt="Pako Lorente">
+      <div class="dzial">WAŻNE MAILE</div>
+      <button type="button" class="demo-btn" id="demo" aria-label="Demo — przejdź makietę krok po kroku"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z"/></svg>Demo <small>ok. 2 min</small></button>
+    </div>
+    <div class="skrzynka">
+      <div class="caps">Skrzynka</div>
+      <b>ksiegowosc@pakolorente.pl</b>
+      <span id="m-nieodcz">2 512 nieodczytanych</span>
+    </div>
+    <nav aria-label="Widoki">
+      <button data-widok="wazne" aria-current="true"><svg viewBox="0 0 20 20"><path d="M3 5h14v11H3z"/><path d="M3 5l7 6 7-6"/></svg>Ważne dziś<span class="licz" id="l-wazne"></span></button>
+      <button data-widok="faktury"><svg viewBox="0 0 20 20"><path d="M5 2h8l3 3v13H5z"/><path d="M8 8h5M8 11h5M8 14h3"/></svg>Faktury<span class="licz" id="l-faktury"></span></button>
+      <button data-widok="szukaj"><svg viewBox="0 0 20 20"><path d="M8.5 3a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/><path d="M12.5 12.5L17 17"/></svg>Szukaj sprawy</button>
+      <button data-widok="reguly"><svg viewBox="0 0 20 20"><path d="M3 5h9M15 5h2M3 10h3M9 10h8M3 15h7M13 15h4"/><path d="M12 3v4M6 8v4M10 13v4"/></svg>Co jest ważne</button>
+
+    </nav>
+    <div class="stopka">
+      <b>Makieta do obejrzenia</b><br>
+      Maile, firmy i kwoty są przykładowe.<br>
+      Ostatnie sprawdzenie skrzynki: <b id="m-sprawdz">dziś 09:30</b>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ================= WAŻNE DZIŚ ================= -->
+    <section data-v="wazne">
+      <div class="pasek">
+        <div>
+          <h1>Ważne dziś</h1>
+          <div class="pod">Wtorek, 8 grudnia 2026 · system wybrał z nieodczytanych to, co według Twoich reguł jest ważne. Co z tym zrobić — decydujesz Ty.</div>
+        </div>
+        <span class="demo">Makieta · dane przykładowe</span>
+      </div>
+
+      <div class="liczniki" id="liczniki"></div>
+
+      <div class="uklad">
+        <div>
+          <div class="filtry" id="filtry"></div>
+          <div id="lista"></div>
+        </div>
+        <aside class="detal" id="detal"><div class="puste">Wybierz mail z listy, żeby zobaczyć,<br>co z niego wyczytał system.</div></aside>
+      </div>
+    </section>
+
+    <!-- ================= FAKTURY ================= -->
+    <section data-v="faktury" hidden>
+      <div class="pasek">
+        <div>
+          <h1>Faktury z załączników</h1>
+          <div class="pod">Kontrahent, kwota i termin wyczytane z plików PDF w nieodczytanych mailach. Każdy wiersz prowadzi do maila źródłowego.</div>
+        </div>
+        <div class="seg" id="seg-fakt">
+          <button aria-pressed="true" data-f="wszystkie">Wszystkie</button>
+          <button aria-pressed="false" data-f="7">Termin ≤ 7 dni</button>
+          <button aria-pressed="false" data-f="po">Po terminie</button>
+        </div>
+      </div>
+      <div class="suma" id="suma-fakt"></div>
+      <div class="card" style="padding:0">
+        <table class="tbl" id="tbl-fakt">
+          <thead><tr>
+            <th class="sort" data-s="termin">Termin ▲</th><th>Ile dni</th><th class="sort" data-s="kontrahent">Kontrahent</th><th>Nr faktury</th>
+            <th class="sort num" data-s="kwota">Kwota brutto</th><th>Rachunek</th><th>Mail</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="banner"><b>Rachunek — sprawdzenie.</b> Gdy numer rachunku na fakturze różni się od rachunku z poprzednich faktur tego kontrahenta, system to zaznacza. Sam niczego nie płaci ani nie przekazuje.</div>
+    </section>
+
+    <!-- ================= SZUKAJ ================= -->
+    <section data-v="szukaj" hidden>
+      <div class="pasek">
+        <div>
+          <h1>Szukaj sprawy</h1>
+          <div class="pod">Napisz zwykłymi słowami, czego szukasz — zamiast przeszukiwać skrzynkę po nadawcy i słowach kluczowych.</div>
+        </div>
+      </div>
+      <form class="szukajka" id="f-szukaj" autocomplete="off">
+        <input id="q" placeholder="np. faktura od kuriera za listopad" aria-label="Czego szukasz">
+        <button class="btn glowny" type="submit">Szukaj</button>
+      </form>
+      <div class="podpowiedzi" id="podp">
+        <button type="button">faktura od kuriera za listopad</button>
+        <button type="button">co pisał zarząd w tym tygodniu</button>
+        <button type="button">wezwania do zapłaty</button>
+        <button type="button">gwarancja bankowa aneks</button>
+      </div>
+      <div id="wyniki"></div>
+    </section>
+
+    <!-- ================= REGUŁY ================= -->
+    <section data-v="reguly" hidden>
+      <div class="pasek">
+        <div>
+          <h1>Co jest ważne</h1>
+          <div class="pod">Twoja wiedza o tym, co jest ważne, spisana jako reguły. System szuka według nich i uczy się z przycisku „Nieważne”.</div>
+        </div>
+        <span class="demo">Makieta · reguły przykładowe</span>
+      </div>
+      <div class="reguly" id="reguly"></div>
+    </section>
+
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<!-- demo: ramka kroku, dymek i okno -->
+<div id="tspot" hidden></div><div id="tpop" role="dialog" aria-label="Krok demo" hidden></div><div id="tmodal" role="dialog" aria-modal="true" hidden></div>
+
+<script>
+/* ======== DANE PRZYKŁADOWE (makieta) ======== */
+const DZIS = new Date(2026, 11, 8);
+const KAT = {
+  zarzad:     {n:'Zarząd',              opis:'maile od Zarządu'},
+  platnosci:  {n:'Płatności',           opis:'powiadomienia banków i operatorów płatności'},
+  windykacje: {n:'Windykacje',          opis:'wezwania do zapłaty, przypomnienia o zaległościach'},
+  gwarancje:  {n:'Gwarancje bankowe',   opis:'gwarancje, aneksy, terminy ważności'},
+  faktury:    {n:'Faktury',             opis:'PDF z kwotą, kontrahentem i terminem'},
+};
+let MAILE = [
+  {id:1, kat:'zarzad', od:'Zarząd', adres:'zarzad@pakolorente.pl', temat:'Zestawienie kosztów Q4 — potrzebne na czwartek', kiedy:'2026-12-08 09:14',
+   dlaczego:'nadawca z listy Zarządu · termin w treści: 10.12', termin:'2026-12-10',
+   cytat:'Proszę o <mark>zestawienie kosztów za IV kwartał</mark> na spotkanie zarządu <mark>w czwartek 10.12</mark>. Wystarczy podział na działy.'},
+  {id:2, kat:'zarzad', od:'Zarząd — finanse', adres:'zarzad@pakolorente.pl', temat:'Akceptacja przelewu dla dostawcy tkanin', kiedy:'2026-12-07 17:40',
+   dlaczego:'nadawca z listy Zarządu · słowo „akceptacja przelewu”',
+   cytat:'Akceptuję <mark>przelew dla Tkalni Nova</mark> zgodnie z fakturą FV/1184/2026. Proszę zlecić płatność przed terminem.'},
+  {id:3, kat:'platnosci', od:'Bank Przykładowy — powiadomienia', adres:'powiadomienia@bank-przyklad.pl', temat:'Przelew odrzucony: niepoprawny numer rachunku', kiedy:'2026-12-08 07:02',
+   dlaczego:'powiadomienie banku · słowo „odrzucony”', pilne:true,
+   cytat:'Dyspozycja przelewu na kwotę <mark>6 731,85 PLN</mark> do odbiorcy Kurier Ekspres Polska została <mark>odrzucona</mark>: niepoprawny numer rachunku odbiorcy.'},
+  {id:4, kat:'windykacje', od:'Kancelaria Windykacyjna Lex-Fin', adres:'biuro@lexfin-przyklad.pl', temat:'Przedsądowe wezwanie do zapłaty — FV/0921/2026', kiedy:'2026-12-06 11:25',
+   dlaczego:'słowa „wezwanie do zapłaty” · kwota 4 812,40 zł · termin 7 dni', termin:'2026-12-13',
+   cytat:'Wzywamy do zapłaty kwoty <mark>4 812,40 zł</mark> z tytułu faktury FV/0921/2026 <mark>w terminie 7 dni</mark> od otrzymania wezwania.'},
+  {id:5, kat:'windykacje', od:'Dział należności — Tkalnia Nova', adres:'naleznosci@tkalnia-nova.pl', temat:'Przypomnienie o płatności po terminie', kiedy:'2026-12-03 08:50',
+   dlaczego:'słowa „po terminie” · kontrahent z faktur', termin:'2026-12-01', pilne:true,
+   cytat:'Uprzejmie przypominamy, że faktura FV/1102/2026 na kwotę <mark>9 225,00 zł</mark> była płatna <mark>do 01.12.2026</mark>.'},
+  {id:6, kat:'gwarancje', od:'Bank Przykładowy — bankowość firmowa', adres:'gwarancje@bank-przyklad.pl', temat:'Gwarancja bankowa GB/2026/114 — aneks do podpisu', kiedy:'2026-12-05 14:10',
+   dlaczego:'słowa „gwarancja bankowa” · termin podpisu 12.12', termin:'2026-12-12',
+   cytat:'W załączeniu <mark>aneks nr 2 do gwarancji GB/2026/114</mark> (najem lokalu). Prosimy o podpis <mark>do 12.12.2026</mark>, w przeciwnym razie gwarancja wygaśnie 31.12.'},
+];
+const FAKTURY = [
+  {kontrahent:'Tkalnia Nova Sp. z o.o.',      nr:'FV/1184/2026',     kwota:18450.00, termin:'2026-12-10', rach:'zgodny',   kiedy:'2026-12-04 10:02'},
+  {kontrahent:'Drukarnia Etykiet Metka',       nr:'FV/2026/0412',     kwota:1107.00,  termin:'2026-12-09', rach:'zgodny',   kiedy:'2026-12-02 13:44'},
+  {kontrahent:'Kurier Ekspres Polska',         nr:'KE/2026/11/5521',  kwota:6731.85,  termin:'2026-12-07', rach:'inny',     kiedy:'2026-11-30 06:15'},
+  {kontrahent:'Centrum Handlowe Przykład',     nr:'CZ/12/2026/88',    kwota:24600.00, termin:'2026-12-10', rach:'zgodny',   kiedy:'2026-12-01 09:00'},
+  {kontrahent:'Guziki i Dodatki Sp. z o.o.',     nr:'FV 77/12/2026',    kwota:2214.00,  termin:'2026-12-15', rach:'zgodny',   kiedy:'2026-12-07 16:21'},
+  {kontrahent:'Studio Foto Kadr',              nr:'03/12/2026',       kwota:3690.00,  termin:'2026-12-22', rach:'nowy',     kiedy:'2026-12-08 08:37'},
+];
+FAKTURY.forEach((f,i)=>MAILE.push({id:100+i, kat:'faktury', od:f.kontrahent, adres:'faktury@'+f.kontrahent.toLowerCase().replace(/[^a-z]/g,'').slice(0,12)+'.pl',
+  temat:'Faktura '+f.nr, kiedy:f.kiedy, termin:f.termin, faktura:f,
+  dlaczego:'załącznik PDF rozpoznany jako faktura · termin '+dataPL(f.termin)+(f.rach==='inny'?' · inny rachunek niż poprzednio':''),
+  cytat:'W załączeniu przesyłamy fakturę <mark>'+f.nr+'</mark>. Termin płatności: <mark>'+dataPL(f.termin)+'</mark>.'}));
+
+const REGULY = {
+  zarzad:     {wl:true, nadawcy:['zarzad@pakolorente.pl','adresy członków Zarządu'], slowa:['akceptacja przelewu','pilne','na zarząd']},
+  platnosci:  {wl:true, nadawcy:['powiadomienia@bank-przyklad.pl','operator płatności'], slowa:['odrzucony','saldo','obciążenie']},
+  windykacje: {wl:true, nadawcy:[], slowa:['wezwanie do zapłaty','windykacja','po terminie','zaległość']},
+  gwarancje:  {wl:true, nadawcy:['gwarancje@bank-przyklad.pl'], slowa:['gwarancja bankowa','aneks','wygaśnięcie']},
+  faktury:    {wl:true, nadawcy:[], slowa:['faktura','FV','załącznik PDF z kwotą i terminem']},
+};
+
+/* ======== pomocnicze ======== */
+function d(s){const [y,m,dd]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,dd)}
+function dataPL(s){return d(s).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function dni(s){return Math.round((d(s)-DZIS)/864e5)}
+function zl(n){return n.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł'}
+function kiedyPL(s){const r=dni(s);const g=s.slice(11,16);return r===0?'dziś '+g:r===-1?'wczoraj '+g:(-r)+' dni temu'}
+function pilnosc(m){if(m.pilne)return 'pilne';if(!m.termin)return '';const r=dni(m.termin);return r<0?'pilne':r<=3?'wkrotce':''}
+function pillTermin(s){const r=dni(s);if(r<0)return `<span class="pill err">${-r} ${-r===1?'dzień':'dni'} po terminie</span>`;
+  if(r===0)return '<span class="pill err">dziś</span>';if(r===1)return '<span class="pill warn">jutro</span>';
+  if(r<=3)return `<span class="pill warn">za ${r} dni</span>`;return `<span class="pill">za ${r} dni</span>`}
+const $=s=>document.querySelector(s);
+function toast(html,cofnij){const t=$('#toast');t.innerHTML=html+(cofnij?' <button id="cofnij">Cofnij</button>':'');t.classList.add('wid');
+  clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('wid'),4200);if(cofnij)$('#cofnij').onclick=()=>{cofnij();t.classList.remove('wid')}}
+
+/* ======== nawigacja ======== */
+document.querySelectorAll('.menu nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.menu nav button').forEach(x=>x.setAttribute('aria-current',x===b));
+  document.querySelectorAll('main > section').forEach(s=>s.hidden=s.dataset.v!==b.dataset.widok);
+  window.scrollTo(0,0);
+});
+
+/* ======== WAŻNE DZIŚ ======== */
+let filtr='wszystkie', wybrany=null;
+function aktywne(){return MAILE.filter(m=>!m.zalatwione && REGULY[m.kat].wl)}
+function rysujLiczniki(){
+  const a=aktywne(), pil=a.filter(m=>pilnosc(m)==='pilne').length;
+  const fakt7=a.filter(m=>m.faktura && dni(m.termin)<=7);
+  const suma7=fakt7.reduce((s,m)=>s+m.faktura.kwota,0);
+  $('#liczniki').innerHTML=`
+    <div class="licznik"><div class="caps">Ważne z 2 512</div><div class="wart">${a.length}</div><div class="op"><b>${pil}</b> pilne · reszta do przejrzenia</div></div>
+    <div class="licznik"><div class="caps">Faktury ≤ 7 dni</div><div class="wart">${fakt7.length}</div><div class="op">razem <b>${zl(suma7)}</b></div></div>
+    <div class="licznik"><div class="caps">Windykacje</div><div class="wart">${a.filter(m=>m.kat==='windykacje').length}</div><div class="op">wezwania i zaległości</div></div>
+    <div class="licznik"><div class="caps">Zarząd</div><div class="wart">${a.filter(m=>m.kat==='zarzad').length}</div><div class="op">maile od Zarządu</div></div>
+    <div class="licznik"><div class="caps">Gwarancje · płatności</div><div class="wart">${a.filter(m=>m.kat==='gwarancje'||m.kat==='platnosci').length}</div><div class="op">banki i operatorzy</div></div>`;
+  $('#l-wazne').textContent=a.length;
+  $('#l-faktury').textContent=a.filter(m=>m.faktura).length;
+}
+function rysujFiltry(){
+  const a=aktywne();
+  const p=[['wszystkie','Wszystkie',a.length],['pilne','Pilne',a.filter(m=>pilnosc(m)==='pilne').length],
+    ...Object.keys(KAT).filter(k=>REGULY[k].wl).map(k=>[k,KAT[k].n,a.filter(m=>m.kat===k).length])];
+  $('#filtry').innerHTML=p.map(([k,n,c])=>`<button data-k="${k}" aria-pressed="${filtr===k}">${n}<span>${c}</span></button>`).join('');
+  $('#filtry').querySelectorAll('button').forEach(b=>b.onclick=()=>{filtr=b.dataset.k;rysuj()});
+}
+function sortuj(l){return l.sort((x,y)=>{const w={pilne:0,wkrotce:1,'':2};const px=w[pilnosc(x)],py=w[pilnosc(y)];
+  if(px!==py)return px-py;if(x.termin&&y.termin)return d(x.termin)-d(y.termin);if(x.termin)return -1;if(y.termin)return 1;return y.kiedy.localeCompare(x.kiedy)})}
+function wierszMaila(m){return `<div class="mail ${pilnosc(m)}" data-id="${m.id}" aria-selected="${wybrany===m.id}" tabindex="0">
+  <div class="pas"></div>
+  <div class="tresc"><div class="od"><b>${m.od}</b>${m.faktura?'<span class="pill">PDF</span>':''}</div>
+    <div class="temat">${m.temat}</div><div class="dlaczego">${m.dlaczego}</div></div>
+  <div class="prawa"><span class="kiedy">${kiedyPL(m.kiedy)}</span>${m.termin?pillTermin(m.termin):''}</div></div>`}
+function rysujListe(){
+  let a=aktywne();
+  if(filtr==='pilne')a=a.filter(m=>pilnosc(m)==='pilne');else if(filtr!=='wszystkie')a=a.filter(m=>m.kat===filtr);
+  if(!a.length){$('#lista').innerHTML='<div class="pusto">Nic tu nie zostało. Wszystko ważne załatwione.</div>';return}
+  let html='';
+  if(filtr==='wszystkie'||filtr==='pilne'){
+    const pil=sortuj(a.filter(m=>pilnosc(m)==='pilne'));
+    if(pil.length)html+=`<div class="grupa"><h4>Najpierw to <span class="ile">${pil.length}</span></h4>${pil.map(wierszMaila).join('')}</div>`;
+    if(filtr==='wszystkie')Object.keys(KAT).forEach(k=>{const g=sortuj(a.filter(m=>m.kat===k&&pilnosc(m)!=='pilne'));
+      if(g.length)html+=`<div class="grupa"><h4>${KAT[k].n} <span class="ile">${g.length}</span></h4>${g.map(wierszMaila).join('')}</div>`});
+  } else html=`<div class="grupa"><h4>${KAT[filtr].n} <span class="ile">${a.length}</span></h4>${sortuj(a).map(wierszMaila).join('')}</div>`;
+  $('#lista').innerHTML=html;
+  $('#lista').querySelectorAll('.mail').forEach(el=>{el.onclick=()=>pokaz(+el.dataset.id);el.onkeydown=e=>{if(e.key==='Enter')pokaz(+el.dataset.id)}});
+}
+function pokaz(id){
+  wybrany=id;const m=MAILE.find(x=>x.id===id);
+  if(!m||m.zalatwione){wybrany=null;$('#detal').innerHTML='<div class="puste">Wybierz mail z listy, żeby zobaczyć,<br>co z niego wyczytał system.</div>';rysujListe();return}
+  const f=m.faktura;
+  $('#detal').innerHTML=`
+    <div class="gora"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ciemna">${KAT[m.kat].n}</span>${m.termin?pillTermin(m.termin):''}</div>
+      <h3>${m.temat}</h3><div class="muted" style="font-size:12px">${m.od} · ${m.adres}<br>${dataPL(m.kiedy)}, ${m.kiedy.slice(11,16)} · nieodczytany</div></div>
+    <div class="sekcja"><h4>Fragment maila</h4><div class="cytat">${m.cytat}</div></div>
+    ${f?`<div class="sekcja"><h4>Z faktury (PDF)</h4><div class="zal" style="margin-bottom:10px"><div class="ik">PDF</div><div><b>${f.nr.replace(/\//g,'_')}.pdf</b><br><span class="muted">wyczytane automatycznie — sprawdź przed płatnością</span></div></div>
+      <dl class="kv"><dt>Kontrahent</dt><dd>${f.kontrahent}</dd><dt>Nr faktury</dt><dd>${f.nr}</dd><dt>Kwota brutto</dt><dd>${zl(f.kwota)}</dd>
+      <dt>Termin</dt><dd>${dataPL(f.termin)}</dd><dt>Rachunek</dt><dd>${rachunek(f.rach)}</dd></dl></div>`:''}
+    <div class="sekcja"><h4>Dlaczego na liście</h4><div style="font-size:13px">${m.dlaczego}</div></div>
+    <div class="akcje">
+      <button class="btn glowny" onclick="toast('W prawdziwej wersji: otwiera ten mail w Gmailu (nowa karta).')">Otwórz w Gmailu ↗</button>
+      <button class="btn" onclick="zalatw(${m.id})">Załatwione</button>
+      <button class="btn cichy" onclick="niewazne(${m.id})">Nieważne</button>
+    </div>`;
+  rysujListe();
+}
+function rachunek(r){return r==='zgodny'?'<span class="pill ok">jak poprzednio</span>':r==='inny'?'<span class="pill err">inny niż poprzednio</span>':'<span class="pill">nowy kontrahent</span>'}
+function zalatw(id){const m=MAILE.find(x=>x.id===id);m.zalatwione=true;rysuj();pokaz(null);
+  toast(`„${m.temat}” — załatwione. W Gmailu nic się nie zmienia.`,()=>{m.zalatwione=false;rysuj()})}
+function niewazne(id){const m=MAILE.find(x=>x.id===id);m.zalatwione=true;rysuj();pokaz(null);
+  toast(`Zapamiętam: podobne maile od <b>${m.od}</b> mniej ważne.`,()=>{m.zalatwione=false;rysuj()})}
+
+/* ======== FAKTURY ======== */
+let fFiltr='wszystkie', fSort={k:'termin',dir:1};
+function rysujFaktury(){
+  let l=MAILE.filter(m=>m.faktura&&!m.zalatwione).map(m=>({...m.faktura,id:m.id}));
+  const wszystkie=l.slice();
+  if(fFiltr==='7')l=l.filter(f=>dni(f.termin)<=7&&dni(f.termin)>=0);if(fFiltr==='po')l=l.filter(f=>dni(f.termin)<0);
+  l.sort((a,b)=>{const k=fSort.k;const v=k==='kwota'?a.kwota-b.kwota:k==='termin'?d(a.termin)-d(b.termin):a.kontrahent.localeCompare(b.kontrahent,'pl');return v*fSort.dir});
+  const po=wszystkie.filter(f=>dni(f.termin)<0), t7=wszystkie.filter(f=>dni(f.termin)>=0&&dni(f.termin)<=7);
+  const s=x=>x.reduce((a,f)=>a+f.kwota,0);
+  $('#suma-fakt').innerHTML=`
+    <div><div class="caps muted">Po terminie</div><div class="wart">${zl(s(po))}</div><div class="muted" style="font-size:12px">${po.length} faktur</div></div>
+    <div><div class="caps muted">Do zapłaty w 7 dni</div><div class="wart">${zl(s(t7))}</div><div class="muted" style="font-size:12px">${t7.length} faktur</div></div>
+    <div><div class="caps muted">Razem w nieodczytanych</div><div class="wart">${zl(s(wszystkie))}</div><div class="muted" style="font-size:12px">${wszystkie.length} faktur</div></div>
+    <div><div class="caps muted">Inny rachunek</div><div class="wart">${wszystkie.filter(f=>f.rach==='inny').length}</div><div class="muted" style="font-size:12px">do sprawdzenia</div></div>`;
+  $('#tbl-fakt tbody').innerHTML=l.length?l.map(f=>`<tr>
+    <td style="white-space:nowrap"><b>${dataPL(f.termin)}</b></td><td>${pillTermin(f.termin)}</td><td><b>${f.kontrahent}</b></td><td>${f.nr}</td>
+    <td class="num"><b>${zl(f.kwota)}</b></td><td>${rachunek(f.rach)}</td>
+    <td><button class="btn maly cichy" onclick="doMaila(${f.id})">Pokaż mail</button></td>
+    <td><button class="btn maly" onclick="zalatw(${f.id})">Załatwione</button></td></tr>`).join('')
+    :'<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">Brak faktur w tym widoku.</td></tr>';
+  document.querySelectorAll('#tbl-fakt th.sort').forEach(th=>{const n={termin:'Termin',kontrahent:'Kontrahent',kwota:'Kwota brutto'}[th.dataset.s];
+    th.textContent=n+(fSort.k===th.dataset.s?(fSort.dir>0?' ▲':' ▼'):'')});
+}
+document.querySelectorAll('#seg-fakt button').forEach(b=>b.onclick=()=>{fFiltr=b.dataset.f;
+  document.querySelectorAll('#seg-fakt button').forEach(x=>x.setAttribute('aria-pressed',x===b));rysujFaktury()});
+document.querySelectorAll('#tbl-fakt th.sort').forEach(th=>th.onclick=()=>{fSort=fSort.k===th.dataset.s?{k:fSort.k,dir:-fSort.dir}:{k:th.dataset.s,dir:1};rysujFaktury()});
+function doMaila(id){document.querySelector('[data-widok="wazne"]').click();filtr='wszystkie';pokaz(id);
+  const el=document.querySelector(`.mail[data-id="${id}"]`);if(el)el.scrollIntoView({block:'center'})}
+
+/* ======== SZUKAJ (symulacja) ======== */
+const ZAPYTANIA=[
+  {re:/kurier|listopad/i, rozumiem:['nadawca: Kurier Ekspres Polska','rodzaj: faktura','okres: listopad 2026'], ids:[102,3]},
+  {re:/zarz|prezes/i, rozumiem:['nadawca: lista Zarządu','okres: ten tydzień'], ids:[1,2]},
+  {re:/wezwan|windyk|zaleg/i, rozumiem:['kategoria: windykacje','słowa: wezwanie do zapłaty, po terminie'], ids:[4,5]},
+  {re:/gwaranc|aneks/i, rozumiem:['kategoria: gwarancje bankowe','słowo: aneks'], ids:[6]},
+];
+function szukaj(q){
+  const z=ZAPYTANIA.find(x=>x.re.test(q));
+  if(!q.trim()){$('#wyniki').innerHTML='';return}
+  if(!z){$('#wyniki').innerHTML=`<div class="banner">W makiecie działają podpowiedzi powyżej. W prawdziwej wersji system przeszuka wszystkie maile skrzynki, także przeczytane.</div>`;return}
+  const l=z.ids.map(i=>MAILE.find(m=>m.id===i)).filter(Boolean);
+  $('#wyniki').innerHTML=`<div class="zrozumialem"><span class="caps">Szukam:</span>${z.rozumiem.map(r=>`<span class="pill">${r}</span>`).join('')}
+    <span class="muted">· ${l.length} wyniki w 2 512 nieodczytanych · 0,8 s</span></div>
+    <div class="grupa">${l.map(m=>wierszMaila(m)).join('')}</div>`;
+  $('#wyniki .grupa .mail').style.borderTop='1px solid var(--border)';
+  $('#wyniki').querySelectorAll('.mail').forEach(el=>el.onclick=()=>doMaila(+el.dataset.id));
+}
+$('#f-szukaj').onsubmit=e=>{e.preventDefault();szukaj($('#q').value)};
+document.querySelectorAll('#podp button').forEach(b=>b.onclick=()=>{$('#q').value=b.textContent;szukaj(b.textContent)});
+
+/* ======== REGUŁY ======== */
+function rysujReguly(){
+  $('#reguly').innerHTML=Object.keys(KAT).map(k=>{const r=REGULY[k];return `<div class="card regula">
+    <div class="wiersz-reg"><button class="przel" aria-pressed="${r.wl}" aria-label="Włącz ${KAT[k].n}" data-k="${k}"></button>
+      <div><h3 style="margin:0">${KAT[k].n}</h3><div class="muted" style="font-size:12px">${KAT[k].opis}</div></div></div>
+    ${r.nadawcy.length?`<div class="caps muted" style="margin-top:12px">Nadawcy</div><div class="lista">${r.nadawcy.map((n,i)=>`<span class="tag">${n}<button data-k="${k}" data-t="nadawcy" data-i="${i}" aria-label="Usuń">×</button></span>`).join('')}</div>`:''}
+    <div class="caps muted" style="margin-top:12px">Słowa i rozpoznanie</div><div class="lista">${r.slowa.map((n,i)=>`<span class="tag">${n}<button data-k="${k}" data-t="slowa" data-i="${i}" aria-label="Usuń">×</button></span>`).join('')}</div>
+    <form class="dodaj" data-k="${k}"><input placeholder="dodaj nadawcę albo słowo"><button class="btn maly">Dodaj</button></form></div>`}).join('')
+    +`<div class="card regula" style="background:var(--surface-2)"><h3>Nauczone z „Nieważne”</h3><div class="muted" style="font-size:13px">Tu pojawią się nadawcy i tematy, które oznaczysz jako nieważne. Każdą regułę możesz cofnąć.</div></div>`;
+  $('#reguly').querySelectorAll('.przel').forEach(b=>b.onclick=()=>{const k=b.dataset.k;REGULY[k].wl=!REGULY[k].wl;if(filtr===k)filtr='wszystkie';rysuj();
+    toast(`${KAT[k].n}: ${REGULY[k].wl?'włączone':'wyłączone'} na liście „Ważne dziś”.`)});
+  $('#reguly').querySelectorAll('.tag button').forEach(b=>b.onclick=()=>{REGULY[b.dataset.k][b.dataset.t].splice(+b.dataset.i,1);rysujReguly()});
+  $('#reguly').querySelectorAll('form.dodaj').forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;
+    REGULY[f.dataset.k][v.includes('@')?'nadawcy':'slowa'].push(v);rysujReguly()});
+}
+
+function rysuj(){rysujLiczniki();rysujFiltry();rysujListe();rysujFaktury();rysujReguly()}
+rysuj();
+
+/* ====================================================================
+   DEMO — wzór: Zbieracz app/onboarding/demo.js (ramka wokół elementu, dymek z „Dalej”, okno powitania i końca, Esc kończy).
+   Krótko: 9 kroków, ok. 2 minuty. Krok = { view, run (co pokazać na żywo), sel (selektor albo lista —
+   ramka obejmuje wszystkie), fallback, title, text }. Każdy krok buduje stan od zera (stan wyjściowy + run kroków 0..i), więc
+   „Wstecz” działa zawsze. Demo żyje tylko w pamięci strony; koniec przywraca stan sprzed demo.
+   ==================================================================== */
+const REGULY0 = JSON.parse(JSON.stringify(REGULY));
+const PHONE = matchMedia('(max-width:900px)');
+const ARROW = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
+const TOUR = [
+  {view:'wazne', sel:'.menu .skrzynka', fallback:'.menu .glowa', title:'Twoja skrzynka',
+   text:'Ponad 2 500 nieodczytanych maili w ksiegowosc@. System sprawdza skrzynkę co 15 minut i tylko ją czyta: niczego nie usuwa, nie wysyła i nie oznacza jako przeczytane. W Gmailu wszystko zostaje po staremu.'},
+  {view:'wazne', sel:'#liczniki', title:'Ważne dziś',
+   text:'Zamiast 2 512 maili — 12 ważnych. Liczniki mówią, ile jest pilnych, ile faktur do zapłaty w 7 dni i ile spraw od Zarządu, windykacji i banków.'},
+  {view:'wazne', sel:'#lista .grupa:first-child', title:'Najpierw to',
+   text:'Na górze to, co jest po terminie albo pilne — czerwony pasek. Przy każdym mailu „Dlaczego ważne”: nadawca albo słowa, które o tym zdecydowały.'},
+  {view:'wazne', run:()=>pokaz(102), sel:'#detal', title:'Mail i faktura w jednym miejscu',
+   text:'Kliknij mail, a zobaczysz fragment z wyróżnionymi słowami i dane z faktury PDF: kontrahenta, kwotę, termin. Tu ostrzeżenie: rachunek inny niż na poprzednich fakturach, a bank właśnie odrzucił przelew.'},
+  {view:'wazne', run:()=>pokaz(102), sel:'#detal .akcje', title:'Decydujesz Ty',
+   text:'„Otwórz w Gmailu” otwiera oryginał. „Załatwione” zdejmuje mail z listy. „Nieważne” uczy system, że podobne maile są mniej ważne. Co zrobić ze sprawą — decydujesz zawsze Ty.'},
+  {view:'wazne', run:()=>{MAILE.find(m=>m.id===5).zalatwione=true;rysuj();pokaz(null)}, sel:['#liczniki .licznik:first-child','#lista .grupa:first-child'], title:'Po „Załatwione”',
+   text:'Przypomnienie od Tkalni Nova załatwione: zniknęło z listy, licznik spadł z 12 do 11. W Gmailu nic się nie zmieniło.'},
+  {view:'faktury', sel:['#suma-fakt','#tbl-fakt'], title:'Faktury',
+   text:'Wszystkie faktury z nieodczytanych maili w jednej tabeli, od najbliższego terminu. Na górze sumy: ile po terminie, ile do zapłaty w 7 dni.'},
+  {view:'szukaj', run:()=>{$('#q').value='faktura od kuriera za listopad';szukaj($('#q').value)}, sel:['#f-szukaj','#wyniki'], title:'Szukaj sprawy',
+   text:'Napisz zwykłymi słowami, czego szukasz. System pokaże, jak zrozumiał pytanie (nadawca, rodzaj, okres), i od razu da wynik — bez przeglądania skrzynki.'},
+  {view:'reguly', sel:'#reguly .regula:first-child', title:'Co jest ważne',
+   text:'Tu jest spisane, co jest dla Ciebie ważne: nadawcy i słowa dla każdej kategorii. Możesz wyłączyć kategorię albo dopisać nadawcę lub słowo — lista „Ważne dziś” od razu się zmieni.'},
+];
+let DEMO = null;   // {przed: stan sprzed demo, i: bieżący krok}
+
+function widok(v){document.querySelector(`.menu nav [data-widok="${v}"]`).click()}
+function biezacyWidok(){return document.querySelector('.menu nav [aria-current="true"]').dataset.widok}
+function ustawSeg(){document.querySelectorAll('#seg-fakt button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===fFiltr))}
+function stanWyjsciowy(){
+  MAILE.forEach(m=>m.zalatwione=false);
+  Object.keys(REGULY).forEach(k=>REGULY[k]=JSON.parse(JSON.stringify(REGULY0[k])));
+  filtr='wszystkie';fFiltr='wszystkie';fSort={k:'termin',dir:1};ustawSeg();
+  $('#q').value='';$('#wyniki').innerHTML='';
+  rysuj();pokaz(null);
+}
+function demoStart(){
+  if(DEMO)return;
+  localStorage.setItem('wazne-maile-demo-widziane','1');
+  DEMO={przed:{zal:MAILE.map(m=>!!m.zalatwione),reguly:JSON.parse(JSON.stringify(REGULY)),filtr,fFiltr,fSort:{...fSort},wybrany,
+    widok:biezacyWidok(),q:$('#q').value,wyniki:$('#wyniki').innerHTML,y:scrollY},i:null};
+  document.documentElement.classList.add('w-demo');
+  oknoD('Demo: <span class="t-hl">ważne maile w 2 minuty</span>',
+    `<p>W ${TOUR.length} krótkich krokach zobaczysz, jak zamiast przeglądać 2 500 nieodczytanych maili dostajesz listę spraw, którymi trzeba się zająć.</p>
+     <ol><li>Ważne dziś i pilne</li><li>Mail z fakturą i Twoja decyzja</li><li>Faktury, szukanie i to, co jest ważne</li></ol>
+     <p class="t-cicho">To makieta na przykładowych mailach — nic nie dzieje się naprawdę, a po zakończeniu strona wraca do stanu sprzed demo. Strzałki ← → przełączają kroki, Esc kończy.</p>`,
+    'Zaczynamy',()=>demoKrok(0),true);
+}
+function demoKoniec(){
+  if(!DEMO)return;
+  const p=DEMO.przed;DEMO=null;
+  MAILE.forEach((m,i)=>m.zalatwione=p.zal[i]);
+  Object.keys(REGULY).forEach(k=>REGULY[k]=p.reguly[k]);
+  filtr=p.filtr;fFiltr=p.fFiltr;fSort=p.fSort;ustawSeg();
+  $('#q').value=p.q;
+  rysuj();pokaz(p.wybrany);widok(p.widok);$('#wyniki').innerHTML=p.wyniki;
+  document.documentElement.classList.remove('w-demo');
+  ['#tspot','#tpop','#tmodal'].forEach(x=>schowajD($(x)));
+  window.scrollTo(0,p.y);
+}
+function demoKrok(i){
+  if(i<0)return;
+  if(i>=TOUR.length){DEMO.i=null;return oknoD('Gotowe',
+    `<p>To cała makieta: <b>Ważne dziś</b> z podglądem maila i faktury, <b>Faktury</b>, <b>Szukaj sprawy</b> i <b>Co jest ważne</b>.</p>
+     <p>Nie musisz przeglądać całej skrzynki: dostajesz listę ważnych spraw z powodem i terminem, a co z nimi zrobić — decydujesz Ty. Skrzynka w Gmailu zostaje bez zmian.</p>
+     <p class="t-cicho">Demo powtórzysz przyciskiem „Demo” w menu. Po zamknięciu makieta wraca do stanu sprzed demo.</p>`,'Zakończ demo',demoKoniec)}
+  DEMO.i=i;
+  stanWyjsciowy();
+  for(let j=0;j<=i;j++)TOUR[j].run?.();
+  const k=TOUR[i];
+  if(biezacyWidok()!==k.view)widok(k.view);
+  schowajD($('#tmodal'));
+  const back=i>0?'<button type="button" class="btn maly" data-t="wstecz">Wstecz</button>':'';
+  const next=`<button type="button" class="btn maly glowny" data-t="dalej">${i===TOUR.length-1?'Koniec':'Dalej'} ${ARROW}</button>`;
+  $('#tpop').innerHTML=`<div class="t-tresc"><div class="t-glowa"><span>Krok ${i+1} z ${TOUR.length}</span><button type="button" class="btn maly cichy" data-t="koniec">Zakończ demo</button></div>
+    <div class="t-postep"><i style="width:${(i+1)/TOUR.length*100}%"></i></div>
+    <h3>${k.title}</h3><p>${k.text}</p><div class="t-stopka">${back}<span class="t-luz"></span>${next}</div></div>`;
+  $('#tpop').hidden=false;
+  $('#tpop').onclick=ev=>{const a=ev.target.closest('[data-t]')?.dataset.t;if(a==='koniec')demoKoniec();else if(a==='wstecz')demoKrok(i-1);else if(a==='dalej')demoKrok(i+1)};
+  const el=elementD(k);
+  if(el){const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight*(PHONE.matches?.5:1))el.scrollIntoView({block:PHONE.matches?'start':'nearest'})}
+  requestAnimationFrame(()=>ustawD(k));
+  $('#tpop .btn.glowny').focus({preventScroll:true});
+}
+
+/* ---------- ramka i dymek ---------- */
+const elementD=k=>[k.sel].flat().map(s=>document.querySelector(s)).find(e=>e?.getClientRects().length)??(k.fallback&&document.querySelector(k.fallback))??null;
+function prostokatD(k){
+  const r=[k.sel].flat().map(s=>document.querySelector(s)?.getBoundingClientRect()).filter(x=>x&&x.width);
+  if(!r.length){const fb=k.fallback&&document.querySelector(k.fallback);return fb?fb.getBoundingClientRect():null}
+  const left=Math.min(...r.map(x=>x.left)),top=Math.min(...r.map(x=>x.top)),right=Math.max(...r.map(x=>x.right)),bottom=Math.max(...r.map(x=>x.bottom));
+  return {left,top,right,bottom,width:right-left,height:bottom-top};
+}
+function schowajD(e){if(e.hidden)return;e.classList.add('znika');setTimeout(()=>{if(e.classList.contains('znika')){e.hidden=true;e.classList.remove('znika')}},260)}
+function ustawD(k){
+  const r=prostokatD(k),spot=$('#tspot'),pop=$('#tpop'),m=6;
+  spot.hidden=!r||!r.width;spot.classList.remove('znika');pop.classList.remove('znika');
+  let dol=innerHeight-4;
+  if(PHONE.matches){pop.style.translate=`0px ${innerHeight-pop.offsetHeight}px`;document.documentElement.style.setProperty('--arkusz',pop.offsetHeight+'px');dol=innerHeight-pop.offsetHeight-6}
+  const top=r?Math.max(4,r.top-m):0;
+  if(!spot.hidden)Object.assign(spot.style,{translate:`${Math.max(4,r.left-m)}px ${top}px`,
+    width:`${Math.min(innerWidth-8,r.width+2*m)}px`,height:`${Math.max(24,Math.min(dol,r.bottom+m)-top)}px`});
+  if(PHONE.matches)return;
+  const w=pop.offsetWidth,h=pop.offsetHeight;
+  let x=innerWidth-w-16,y=16;
+  if(r&&r.right+16+w<innerWidth){x=r.right+16;y=r.top}
+  else if(r&&r.left-16-w>0){x=r.left-16-w;y=r.top}
+  else if(r&&r.bottom+16+h<innerHeight){x=r.left;y=r.bottom+16}
+  else if(r&&r.top-16-h>0){x=r.left;y=r.top-16-h}
+  pop.style.translate=`${Math.max(16,Math.min(x,innerWidth-w-16))}px ${Math.max(16,Math.min(y,innerHeight-h-16))}px`;
+}
+function oknoD(tytul,html,przycisk,dalej,zNieTeraz){
+  schowajD($('#tspot'));schowajD($('#tpop'));
+  $('#tmodal').innerHTML=`<div class="t-okno"><h2>${tytul}</h2>${html}<div class="t-stopka">${zNieTeraz?'<button type="button" class="btn" data-t="koniec">Nie teraz</button>':''}
+    <span class="t-luz"></span><button type="button" class="btn glowny" data-t="dalej">${przycisk}</button></div></div>`;
+  $('#tmodal').hidden=false;$('#tmodal').classList.remove('znika');
+  $('#tmodal').onclick=ev=>{const a=ev.target.closest('[data-t]')?.dataset.t;if(a==='koniec')demoKoniec();else if(a==='dalej')dalej()};
+  $('#tmodal .btn.glowny').focus();
+}
+
+/* ---------- start ---------- */
+$('#demo').addEventListener('click',demoStart);
+document.addEventListener('keydown',ev=>{
+  if(!DEMO)return;
+  if(ev.key==='Escape'){ev.stopPropagation();demoKoniec()}
+  else if(DEMO.i!=null&&(ev.key==='ArrowRight'||ev.key==='ArrowLeft')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ev.preventDefault();demoKrok(DEMO.i+(ev.key==='ArrowRight'?1:-1))}
+},true);
+// po każdym przerysowaniu element może być nowy, a okno zmienić rozmiar — ramka i dymek idą za nim
+setInterval(()=>{if(DEMO?.i!=null&&!$('#tpop').hidden)ustawD(TOUR[DEMO.i])},200);
+addEventListener('scroll',()=>{if(DEMO?.i!=null)ustawD(TOUR[DEMO.i])},{passive:true});
+// #demo w adresie — demo od razu (#demo-4 — od 4. kroku); pierwsze otwarcie makiety — propozycja demo („Nie teraz” też zapamiętuje)
+const hashDemo=location.hash.match(/^#demo(?:-(\d+))?$/);
+if(hashDemo){setTimeout(()=>{demoStart();if(hashDemo[1])demoKrok(Math.min(TOUR.length,Math.max(1,+hashDemo[1]))-1)},300)}
+else if(!localStorage.getItem('wazne-maile-demo-widziane'))setTimeout(demoStart,400);
+</script>
+</body>
+</html>
