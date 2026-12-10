@@ -201,6 +201,12 @@ main{min-width:0;padding:22px 26px 60px}
 .opcja li{padding:3px 0 3px 18px;position:relative}
 .opcja .za li::before{content:"+";position:absolute;left:2px;font-weight:700;color:var(--ok)}
 .opcja .przeciw li::before{content:"−";position:absolute;left:2px;font-weight:700;color:var(--err)}
+.przyp{display:inline-flex}
+.przyp select{border:1px solid #000;border-left:0;background:#fff;padding:0 6px;min-height:32px;font-size:12px;font-weight:600}
+.zakres{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:12px;color:var(--text-2);flex-wrap:wrap}
+.filtry button[data-k="odlozone"]{border-style:dashed}
+.filtry button[data-k="odlozone"][aria-pressed="true"]{border-style:solid}
+.suma .wart div + div{margin-top:2px}
 .zrodlo{display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--text-3);margin-left:4px}
 
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#000;color:#fff;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--ease);z-index:50;max-width:min(560px,90vw)}
@@ -324,6 +330,7 @@ main{min-width:0;padding:22px 26px 60px}
           <tbody></tbody>
         </table>
       </div>
+      <div class="banner"><b>Waluty osobno.</b> Faktury w EUR i USD mają własne sumy — każda waluta w swoim wierszu, bez przeliczania na złote.</div>
       <div class="banner"><b>Rachunek — sprawdzenie.</b> Gdy numer rachunku na fakturze różni się od rachunku z poprzednich faktur tego kontrahenta, system to zaznacza. Sam niczego nie płaci ani nie przekazuje.</div>
     </section>
 
@@ -345,7 +352,11 @@ main{min-width:0;padding:22px 26px 60px}
         <button type="button">wezwania do zapłaty</button>
         <button type="button">gwarancja bankowa aneks</button>
       </div>
-      <div id="wyniki"></div>
+      <div class="zakres"><span class="caps">Szukaj w:</span><div class="seg" id="seg-zakres">
+        <button type="button" aria-pressed="false" data-z="nieodczytane">Nieodczytanych</button>
+        <button type="button" aria-pressed="true" data-z="wszystkie">Wszystkich mailach</button></div>
+        <span>Przy każdym wyniku widać jego stan: nieodczytany, przeczytany, odłożony albo załatwiony.</span></div>
+      <div id="wyniki" style="margin-top:14px"></div>
     </section>
 
     <!-- ================= REGUŁY ================= -->
@@ -395,19 +406,34 @@ let MAILE = [
   {id:6, kat:'gwarancje', od:'Bank Przykładowy — bankowość firmowa', adres:'gwarancje@bank-przyklad.pl', temat:'Gwarancja bankowa GB/2026/114 — aneks do podpisu', kiedy:'2026-12-05 14:10',
    dlaczego:'słowa „gwarancja bankowa” · termin podpisu 12.12', termin:'2026-12-12',
    cytat:'W załączeniu <mark>aneks nr 2 do gwarancji GB/2026/114</mark> (najem lokalu). Prosimy o podpis <mark>do 12.12.2026</mark>, w przeciwnym razie gwarancja wygaśnie 31.12.'},
+  {id:7, kat:'gwarancje', od:'Bank Przykładowy — bankowość firmowa', adres:'gwarancje@bank-przyklad.pl', temat:'Gwarancja GB/2025/031 wygasa 28.02.2027 — przedłużenie', kiedy:'2026-12-01 10:05',
+   dlaczego:'słowa „gwarancja bankowa”, „wygasa” · wniosek do 15.01.2027', termin:'2027-01-15', odl0:'2026-12-15',
+   cytat:'Informujemy, że <mark>gwarancja GB/2025/031 wygasa 28.02.2027</mark>. Wniosek o przedłużenie prosimy złożyć <mark>do 15.01.2027</mark>.'},
+  {id:200, kat:'faktury', od:'Kurier Ekspres Polska', adres:'faktury@kurierekspre.pl', temat:'Zestawienie przesyłek za listopad 2026', kiedy:'2026-12-01 07:10', przecz0:true,
+   dlaczego:'nadawca z faktur · słowo „listopad”',
+   cytat:'W załączeniu <mark>zestawienie przesyłek za listopad 2026</mark> do faktury KE/2026/11/5521.'},
+  {id:201, kat:'zarzad', od:'Zarząd', adres:'zarzad@pakolorente.pl', temat:'Budżet 2027 — wstępne założenia', kiedy:'2026-12-07 08:30', przecz0:true,
+   dlaczego:'nadawca z listy Zarządu',
+   cytat:'Przesyłam <mark>wstępne założenia budżetu na 2027</mark> do uwag do końca tygodnia.'},
 ];
 const FAKTURY = [
-  {kontrahent:'Tkalnia Nova Sp. z o.o.',      nr:'FV/1184/2026',     kwota:18450.00, termin:'2026-12-10', rach:'zgodny',   kiedy:'2026-12-04 10:02'},
+  {kontrahent:'Tkalnia Nova Sp. z o.o.',      nr:'FV/1184/2026',     kwota:18450.00, waluta:'PLN', termin:'2026-12-10', rach:'zgodny',   kiedy:'2026-12-04 10:02'},
   {kontrahent:'Drukarnia Etykiet Metka',       nr:'FV/2026/0412',     kwota:1107.00,  termin:'2026-12-09', rach:'zgodny',   kiedy:'2026-12-02 13:44'},
   {kontrahent:'Kurier Ekspres Polska',         nr:'KE/2026/11/5521',  kwota:6731.85,  termin:'2026-12-07', rach:'inny',     kiedy:'2026-11-30 06:15'},
   {kontrahent:'Centrum Handlowe Przykład',     nr:'CZ/12/2026/88',    kwota:24600.00, termin:'2026-12-10', rach:'zgodny',   kiedy:'2026-12-01 09:00'},
   {kontrahent:'Guziki i Dodatki Sp. z o.o.',     nr:'FV 77/12/2026',    kwota:2214.00,  termin:'2026-12-15', rach:'zgodny',   kiedy:'2026-12-07 16:21'},
   {kontrahent:'Studio Foto Kadr',              nr:'03/12/2026',       kwota:3690.00,  termin:'2026-12-22', rach:'nowy',     kiedy:'2026-12-08 08:37'},
+  {kontrahent:'Lanificio Esempio S.p.A.',      nr:'2026/IT/0877',     kwota:4380.00,  waluta:'EUR', termin:'2026-12-11', rach:'zgodny', kiedy:'2026-12-05 11:40'},
+  {kontrahent:'Pacific Trims Inc.',            nr:'INV-55120',        kwota:1250.00,  waluta:'USD', termin:'2026-12-18', rach:'zgodny', kiedy:'2026-12-06 15:05'},
 ];
+FAKTURY.forEach(f=>{f.waluta=f.waluta||'PLN'});
 FAKTURY.forEach((f,i)=>MAILE.push({id:100+i, kat:'faktury', od:f.kontrahent, adres:'faktury@'+f.kontrahent.toLowerCase().replace(/[^a-z]/g,'').slice(0,12)+'.pl',
   temat:'Faktura '+f.nr, kiedy:f.kiedy, termin:f.termin, faktura:f,
-  dlaczego:'załącznik PDF rozpoznany jako faktura · termin '+dataPL(f.termin)+(f.rach==='inny'?' · inny rachunek niż poprzednio':''),
+  dlaczego:'załącznik PDF rozpoznany jako faktura · termin '+dataPL(f.termin)+(f.waluta!=='PLN'?' · waluta '+f.waluta:'')+(f.rach==='inny'?' · inny rachunek niż poprzednio':''),
   cytat:'W załączeniu przesyłamy fakturę <mark>'+f.nr+'</mark>. Termin płatności: <mark>'+dataPL(f.termin)+'</mark>.'}));
+// stan maila: odłożony do (data), przeczytany w Gmailu — wartości startowe z danych
+MAILE.forEach(m=>{m.odlozony=m.odl0||null;m.przecz=!!m.przecz0});
+const NIEODCZ0 = 2512;
 
 const REGULY = {
   zarzad:     {wl:true, nadawcy:['zarzad@pakolorente.pl','adresy członków Zarządu'], slowa:['akceptacja przelewu','pilne','na zarząd']},
@@ -422,6 +448,17 @@ function d(s){const [y,m,dd]=s.slice(0,10).split('-').map(Number);return new Dat
 function dataPL(s){return d(s).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'})}
 function dni(s){return Math.round((d(s)-DZIS)/864e5)}
 function zl(n){return n.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł'}
+function kw(n,w){return w&&w!=='PLN'?n.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+w:zl(n)}
+const WALUTY=['PLN','EUR','USD'];
+// sumy osobno dla każdej waluty (jedna pod drugą); pusto — 0,00 zł
+function sumy(l){const s=WALUTY.map(w=>[w,l.filter(f=>f.waluta===w).reduce((a,f)=>a+f.kwota,0),l.some(f=>f.waluta===w)]).filter(x=>x[2]);
+  return s.length?s.map(([w,n])=>kw(n,w)):[zl(0)]}
+function iso(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+function odlozonyTeraz(m){return !!m.odlozony&&d(m.odlozony)>DZIS}
+function nieodczytanych(){return NIEODCZ0-MAILE.filter(m=>m.przecz&&!m.przecz0).length}
+function stanPill(m){if(m.zalatwione)return '<span class="pill ok">Załatwione · przeczytany</span>';if(m.przecz)return '<span class="pill">Przeczytany</span>';
+  if(odlozonyTeraz(m))return `<span class="pill warn">Odłożony do ${dataPL(m.odlozony).slice(0,5)}</span>`;return '<span class="pill ciemna">Nieodczytany</span>'}
+function stanTekst(m){return m.zalatwione?'załatwiony · przeczytany':m.przecz?'przeczytany':odlozonyTeraz(m)?'odłożony do '+dataPL(m.odlozony)+' · nieodczytany':'nieodczytany'}
 function kiedyPL(s){const r=dni(s);const g=s.slice(11,16);return r===0?'dziś '+g:r===-1?'wczoraj '+g:(-r)+' dni temu'}
 function pilnosc(m){if(m.pilne)return 'pilne';if(!m.termin)return '';const r=dni(m.termin);return r<0?'pilne':r<=3?'wkrotce':''}
 function pillTermin(s){const r=dni(s);if(r<0)return `<span class="pill err">${-r} ${-r===1?'dzień':'dni'} po terminie</span>`;
@@ -440,14 +477,15 @@ document.querySelectorAll('.menu nav button').forEach(b=>b.onclick=()=>{
 
 /* ======== WAŻNE DZIŚ ======== */
 let filtr='wszystkie', wybrany=null;
-function aktywne(){return MAILE.filter(m=>!m.zalatwione && REGULY[m.kat].wl)}
+function aktywne(){return MAILE.filter(m=>!m.zalatwione && !m.przecz && !odlozonyTeraz(m) && REGULY[m.kat].wl)}
+function odlozone(){return MAILE.filter(m=>!m.zalatwione && !m.przecz && odlozonyTeraz(m) && REGULY[m.kat].wl)}
 function rysujLiczniki(){
-  const a=aktywne(), pil=a.filter(m=>pilnosc(m)==='pilne').length;
+  const a=aktywne(), pil=a.filter(m=>pilnosc(m)==='pilne').length, nod=String(nieodczytanych()).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
   const fakt7=a.filter(m=>m.faktura && dni(m.termin)<=7);
-  const suma7=fakt7.reduce((s,m)=>s+m.faktura.kwota,0);
+  $('#m-nieodcz').textContent=nod+' nieodczytanych';
   $('#liczniki').innerHTML=`
-    <div class="licznik"><div class="caps">Ważne z 2 512</div><div class="wart">${a.length}</div><div class="op"><b>${pil}</b> pilne · reszta do przejrzenia</div></div>
-    <div class="licznik"><div class="caps">Faktury ≤ 7 dni</div><div class="wart">${fakt7.length}</div><div class="op">razem <b>${zl(suma7)}</b></div></div>
+    <div class="licznik"><div class="caps">Ważne z ${nod}</div><div class="wart">${a.length}</div><div class="op"><b>${pil}</b> pilne · <b>${odlozone().length}</b> odłożone</div></div>
+    <div class="licznik"><div class="caps">Faktury ≤ 7 dni</div><div class="wart">${fakt7.length}</div><div class="op">razem <b>${sumy(fakt7.map(m=>m.faktura)).join(' + ')}</b></div></div>
     <div class="licznik"><div class="caps">Windykacje</div><div class="wart">${a.filter(m=>m.kat==='windykacje').length}</div><div class="op">wezwania i zaległości</div></div>
     <div class="licznik"><div class="caps">Zarząd</div><div class="wart">${a.filter(m=>m.kat==='zarzad').length}</div><div class="op">maile od Zarządu</div></div>
     <div class="licznik"><div class="caps">Gwarancje · płatności</div><div class="wart">${a.filter(m=>m.kat==='gwarancje'||m.kat==='platnosci').length}</div><div class="op">banki i operatorzy</div></div>`;
@@ -457,28 +495,33 @@ function rysujLiczniki(){
 function rysujFiltry(){
   const a=aktywne();
   const p=[['wszystkie','Wszystkie',a.length],['pilne','Pilne',a.filter(m=>pilnosc(m)==='pilne').length],
-    ...Object.keys(KAT).filter(k=>REGULY[k].wl).map(k=>[k,KAT[k].n,a.filter(m=>m.kat===k).length])];
+    ...Object.keys(KAT).filter(k=>REGULY[k].wl).map(k=>[k,KAT[k].n,a.filter(m=>m.kat===k).length]),['odlozone','Odłożone',odlozone().length]];
   $('#filtry').innerHTML=p.map(([k,n,c])=>`<button data-k="${k}" aria-pressed="${filtr===k}">${n}<span>${c}</span></button>`).join('');
   $('#filtry').querySelectorAll('button').forEach(b=>b.onclick=()=>{filtr=b.dataset.k;rysuj()});
 }
 function sortuj(l){return l.sort((x,y)=>{const w={pilne:0,wkrotce:1,'':2};const px=w[pilnosc(x)],py=w[pilnosc(y)];
   if(px!==py)return px-py;if(x.termin&&y.termin)return d(x.termin)-d(y.termin);if(x.termin)return -1;if(y.termin)return 1;return y.kiedy.localeCompare(x.kiedy)})}
-function wierszMaila(m){return `<div class="mail ${pilnosc(m)}" data-id="${m.id}" aria-selected="${wybrany===m.id}" tabindex="0">
+function wierszMaila(m,zeStanem){const odl=odlozonyTeraz(m)&&!m.zalatwione&&!m.przecz;
+  return `<div class="mail ${m.przecz||m.zalatwione?'':pilnosc(m)}" data-id="${m.id}" aria-selected="${wybrany===m.id}" tabindex="0">
   <div class="pas"></div>
-  <div class="tresc"><div class="od"><b>${m.od}</b>${m.faktura?'<span class="pill">PDF</span>':''}</div>
+  <div class="tresc"><div class="od"><b>${m.od}</b>${m.faktura?'<span class="pill">PDF</span>':''}${zeStanem===true?stanPill(m):''}</div>
     <div class="temat">${m.temat}</div><div class="dlaczego">${m.dlaczego}</div></div>
-  <div class="prawa"><span class="kiedy">${kiedyPL(m.kiedy)}</span>${m.termin?pillTermin(m.termin):''}</div></div>`}
+  <div class="prawa"><span class="kiedy">${kiedyPL(m.kiedy)}</span>${odl&&zeStanem!==true?`<span class="pill warn">wraca ${dataPL(m.odlozony).slice(0,5)}</span>`:m.termin&&!m.przecz&&!m.zalatwione?pillTermin(m.termin):''}</div></div>`}
 function rysujListe(){
   let a=aktywne();
+  if(filtr==='odlozone'){const o=odlozone().sort((x,y)=>d(x.odlozony)-d(y.odlozony));
+    $('#lista').innerHTML=o.length?`<div class="grupa"><h4>Odłożone — wrócą na listę <span class="ile">${o.length}</span></h4>${o.map(m=>wierszMaila(m)).join('')}</div>`
+      :'<div class="pusto">Nic nie jest odłożone.</div>';
+    $('#lista').querySelectorAll('.mail').forEach(el=>{el.onclick=()=>pokaz(+el.dataset.id);el.onkeydown=e=>{if(e.key==='Enter')pokaz(+el.dataset.id)}});return}
   if(filtr==='pilne')a=a.filter(m=>pilnosc(m)==='pilne');else if(filtr!=='wszystkie')a=a.filter(m=>m.kat===filtr);
   if(!a.length){$('#lista').innerHTML='<div class="pusto">Nic tu nie zostało. Wszystko ważne załatwione.</div>';return}
   let html='';
   if(filtr==='wszystkie'||filtr==='pilne'){
     const pil=sortuj(a.filter(m=>pilnosc(m)==='pilne'));
-    if(pil.length)html+=`<div class="grupa"><h4>Najpierw to <span class="ile">${pil.length}</span></h4>${pil.map(wierszMaila).join('')}</div>`;
+    if(pil.length)html+=`<div class="grupa"><h4>Najpierw to <span class="ile">${pil.length}</span></h4>${pil.map(m=>wierszMaila(m)).join('')}</div>`;
     if(filtr==='wszystkie')Object.keys(KAT).forEach(k=>{const g=sortuj(a.filter(m=>m.kat===k&&pilnosc(m)!=='pilne'));
-      if(g.length)html+=`<div class="grupa"><h4>${KAT[k].n} <span class="ile">${g.length}</span></h4>${g.map(wierszMaila).join('')}</div>`});
-  } else html=`<div class="grupa"><h4>${KAT[filtr].n} <span class="ile">${a.length}</span></h4>${sortuj(a).map(wierszMaila).join('')}</div>`;
+      if(g.length)html+=`<div class="grupa"><h4>${KAT[k].n} <span class="ile">${g.length}</span></h4>${g.map(m=>wierszMaila(m)).join('')}</div>`});
+  } else html=`<div class="grupa"><h4>${KAT[filtr].n} <span class="ile">${a.length}</span></h4>${sortuj(a).map(m=>wierszMaila(m)).join('')}</div>`;
   $('#lista').innerHTML=html;
   $('#lista').querySelectorAll('.mail').forEach(el=>{el.onclick=()=>pokaz(+el.dataset.id);el.onkeydown=e=>{if(e.key==='Enter')pokaz(+el.dataset.id)}});
 }
@@ -488,42 +531,52 @@ function pokaz(id){
   const f=m.faktura;
   $('#detal').innerHTML=`
     <div class="gora"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ciemna">${KAT[m.kat].n}</span>${m.termin?pillTermin(m.termin):''}</div>
-      <h3>${m.temat}</h3><div class="muted" style="font-size:12px">${m.od} · ${m.adres}<br>${dataPL(m.kiedy)}, ${m.kiedy.slice(11,16)} · nieodczytany</div></div>
+      <h3>${m.temat}</h3><div class="muted" style="font-size:12px">${m.od} · ${m.adres}<br>${dataPL(m.kiedy)}, ${m.kiedy.slice(11,16)} · ${stanTekst(m)}</div></div>
     <div class="sekcja"><h4>Fragment maila</h4><div class="cytat">${m.cytat}</div></div>
     ${f?`<div class="sekcja"><h4>Z faktury (PDF)</h4><div class="zal" style="margin-bottom:10px"><div class="ik">PDF</div><div><b>${f.nr.replace(/\//g,'_')}.pdf</b><br><span class="muted">wyczytane automatycznie — sprawdź przed płatnością</span></div></div>
-      <dl class="kv"><dt>Kontrahent</dt><dd>${f.kontrahent}</dd><dt>Nr faktury</dt><dd>${f.nr}</dd><dt>Kwota brutto</dt><dd>${zl(f.kwota)}</dd>
+      <dl class="kv"><dt>Kontrahent</dt><dd>${f.kontrahent}</dd><dt>Nr faktury</dt><dd>${f.nr}</dd><dt>Kwota brutto</dt><dd>${kw(f.kwota,f.waluta)}</dd>${f.waluta!=='PLN'?`<dt>Waluta</dt><dd>${f.waluta} — bez przeliczania na złote</dd>`:''}
       <dt>Termin</dt><dd>${dataPL(f.termin)}</dd><dt>Rachunek</dt><dd>${rachunek(f.rach)}</dd></dl></div>`:''}
     <div class="sekcja"><h4>Dlaczego na liście</h4><div style="font-size:13px">${m.dlaczego}</div></div>
+    ${odlozonyTeraz(m)?`<div class="sekcja"><h4>Odłożony</h4><div style="font-size:13px">Wraca na listę <b>${dataPL(m.odlozony)}</b>. W Gmailu zostaje nieprzeczytany.</div></div>`:''}
     <div class="akcje">
       <button class="btn glowny" onclick="toast('W prawdziwej wersji: otwiera ten mail w Gmailu (nowa karta).')">Otwórz w Gmailu ↗</button>
       <button class="btn" onclick="zalatw(${m.id})">Załatwione</button>
-      <button class="btn cichy" onclick="niewazne(${m.id})">Nieważne</button>
+      ${odlozonyTeraz(m)?`<button class="btn" onclick="przywroc(${m.id})">Przywróć na listę</button>`
+        :`<span class="przyp"><button class="btn" onclick="odloz(${m.id})">Przypomnij za</button><select id="przyp-dni" aria-label="Za ile dni przypomnieć">
+          <option value="7">7 dni</option><option value="14">14 dni</option><option value="21">21 dni</option><option value="30">30 dni</option></select></span>
+      <button class="btn cichy" onclick="niewazne(${m.id})">Nieważne</button>`}
     </div>`;
   rysujListe();
 }
 function rachunek(r){return r==='zgodny'?'<span class="pill ok">jak poprzednio</span>':r==='inny'?'<span class="pill err">inny niż poprzednio</span>':'<span class="pill">nowy kontrahent</span>'}
-function zalatw(id){const m=MAILE.find(x=>x.id===id);m.zalatwione=true;rysuj();pokaz(null);
-  toast(`„${m.temat}” — załatwione. W Gmailu nic się nie zmienia.`,()=>{m.zalatwione=false;rysuj()})}
+// „Załatwione” = zdjęte z listy i oznaczone w Gmailu jako przeczytane (bez usuwania); „Cofnij” przywraca nieprzeczytany
+function zalatw(id){const m=MAILE.find(x=>x.id===id);m.zalatwione=true;m.przecz=true;rysuj();pokaz(null);
+  toast(`„${m.temat}” — załatwione i oznaczone w Gmailu jako przeczytane.`,()=>{m.zalatwione=false;m.przecz=!!m.przecz0;rysuj()})}
 function niewazne(id){const m=MAILE.find(x=>x.id===id);m.zalatwione=true;rysuj();pokaz(null);
-  toast(`Zapamiętam: podobne maile od <b>${m.od}</b> mniej ważne.`,()=>{m.zalatwione=false;rysuj()})}
+  toast(`Zapamiętam: podobne maile od <b>${m.od}</b> mniej ważne. W Gmailu bez zmian.`,()=>{m.zalatwione=false;rysuj()})}
+// „Przypomnij za” 7/14/21/30 dni: mail znika z listy i wraca w wybranym dniu; w Gmailu zostaje nieprzeczytany
+function odloz(id){const m=MAILE.find(x=>x.id===id),n=+($('#przyp-dni')?.value||7),dt=new Date(DZIS);dt.setDate(dt.getDate()+n);
+  const przed=m.odlozony;m.odlozony=iso(dt);rysuj();pokaz(null);
+  toast(`„${m.temat}” wróci na listę ${dataPL(m.odlozony)} (za ${n} dni). W Gmailu zostaje nieprzeczytany.`,()=>{m.odlozony=przed;rysuj()})}
+function przywroc(id){const m=MAILE.find(x=>x.id===id);m.odlozony=null;filtr='wszystkie';rysuj();pokaz(id);toast('Wrócił na listę „Ważne dziś”.')}
 
 /* ======== FAKTURY ======== */
 let fFiltr='wszystkie', fSort={k:'termin',dir:1};
 function rysujFaktury(){
-  let l=MAILE.filter(m=>m.faktura&&!m.zalatwione).map(m=>({...m.faktura,id:m.id}));
+  let l=MAILE.filter(m=>m.faktura&&!m.zalatwione&&!m.przecz).map(m=>({...m.faktura,id:m.id}));
   const wszystkie=l.slice();
   if(fFiltr==='7')l=l.filter(f=>dni(f.termin)<=7&&dni(f.termin)>=0);if(fFiltr==='po')l=l.filter(f=>dni(f.termin)<0);
-  l.sort((a,b)=>{const k=fSort.k;const v=k==='kwota'?a.kwota-b.kwota:k==='termin'?d(a.termin)-d(b.termin):a.kontrahent.localeCompare(b.kontrahent,'pl');return v*fSort.dir});
+  l.sort((a,b)=>{const k=fSort.k;const v=k==='kwota'?(WALUTY.indexOf(a.waluta)-WALUTY.indexOf(b.waluta))*1e9+(a.kwota-b.kwota):k==='termin'?d(a.termin)-d(b.termin):a.kontrahent.localeCompare(b.kontrahent,'pl');return v*fSort.dir});
   const po=wszystkie.filter(f=>dni(f.termin)<0), t7=wszystkie.filter(f=>dni(f.termin)>=0&&dni(f.termin)<=7);
-  const s=x=>x.reduce((a,f)=>a+f.kwota,0);
+  const s=x=>sumy(x).map(y=>`<div>${y}</div>`).join('');
   $('#suma-fakt').innerHTML=`
-    <div><div class="caps muted">Po terminie</div><div class="wart">${zl(s(po))}</div><div class="muted" style="font-size:12px">${po.length} faktur</div></div>
-    <div><div class="caps muted">Do zapłaty w 7 dni</div><div class="wart">${zl(s(t7))}</div><div class="muted" style="font-size:12px">${t7.length} faktur</div></div>
-    <div><div class="caps muted">Razem w nieodczytanych</div><div class="wart">${zl(s(wszystkie))}</div><div class="muted" style="font-size:12px">${wszystkie.length} faktur</div></div>
+    <div><div class="caps muted">Po terminie</div><div class="wart">${s(po)}</div><div class="muted" style="font-size:12px">${po.length} faktur</div></div>
+    <div><div class="caps muted">Do zapłaty w 7 dni</div><div class="wart">${s(t7)}</div><div class="muted" style="font-size:12px">${t7.length} faktur</div></div>
+    <div><div class="caps muted">Razem w nieodczytanych</div><div class="wart">${s(wszystkie)}</div><div class="muted" style="font-size:12px">${wszystkie.length} faktur</div></div>
     <div><div class="caps muted">Inny rachunek</div><div class="wart">${wszystkie.filter(f=>f.rach==='inny').length}</div><div class="muted" style="font-size:12px">do sprawdzenia</div></div>`;
   $('#tbl-fakt tbody').innerHTML=l.length?l.map(f=>`<tr>
     <td style="white-space:nowrap"><b>${dataPL(f.termin)}</b></td><td>${pillTermin(f.termin)}</td><td><b>${f.kontrahent}</b></td><td>${f.nr}</td>
-    <td class="num"><b>${zl(f.kwota)}</b></td><td>${rachunek(f.rach)}</td>
+    <td class="num"><b>${kw(f.kwota,f.waluta)}</b></td><td>${rachunek(f.rach)}</td>
     <td><button class="btn maly cichy" onclick="doMaila(${f.id})">Pokaż mail</button></td>
     <td><button class="btn maly" onclick="zalatw(${f.id})">Załatwione</button></td></tr>`).join('')
     :'<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">Brak faktur w tym widoku.</td></tr>';
@@ -533,28 +586,33 @@ function rysujFaktury(){
 document.querySelectorAll('#seg-fakt button').forEach(b=>b.onclick=()=>{fFiltr=b.dataset.f;
   document.querySelectorAll('#seg-fakt button').forEach(x=>x.setAttribute('aria-pressed',x===b));rysujFaktury()});
 document.querySelectorAll('#tbl-fakt th.sort').forEach(th=>th.onclick=()=>{fSort=fSort.k===th.dataset.s?{k:fSort.k,dir:-fSort.dir}:{k:th.dataset.s,dir:1};rysujFaktury()});
-function doMaila(id){document.querySelector('[data-widok="wazne"]').click();filtr='wszystkie';pokaz(id);
+function doMaila(id){const m=MAILE.find(x=>x.id===id);document.querySelector('[data-widok="wazne"]').click();filtr=m&&odlozonyTeraz(m)?'odlozone':'wszystkie';pokaz(id);
   const el=document.querySelector(`.mail[data-id="${id}"]`);if(el)el.scrollIntoView({block:'center'})}
 
 /* ======== SZUKAJ (symulacja) ======== */
 const ZAPYTANIA=[
-  {re:/kurier|listopad/i, rozumiem:['nadawca: Kurier Ekspres Polska','rodzaj: faktura','okres: listopad 2026'], ids:[102,3]},
-  {re:/zarz|prezes/i, rozumiem:['nadawca: lista Zarządu','okres: ten tydzień'], ids:[1,2]},
+  {re:/kurier|listopad/i, rozumiem:['nadawca: Kurier Ekspres Polska','rodzaj: faktura','okres: listopad 2026'], ids:[102,200,3]},
+  {re:/zarz|prezes/i, rozumiem:['nadawca: lista Zarządu','okres: ten tydzień'], ids:[1,2,201]},
   {re:/wezwan|windyk|zaleg/i, rozumiem:['kategoria: windykacje','słowa: wezwanie do zapłaty, po terminie'], ids:[4,5]},
-  {re:/gwaranc|aneks/i, rozumiem:['kategoria: gwarancje bankowe','słowo: aneks'], ids:[6]},
+  {re:/gwaranc|aneks/i, rozumiem:['kategoria: gwarancje bankowe','słowo: aneks'], ids:[6,7]},
 ];
+let zakres='wszystkie';
+function ustawZakres(){document.querySelectorAll('#seg-zakres button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.z===zakres))}
+function wynikow(n){return n===1?'wynik':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'wyniki':'wyników'}
 function szukaj(q){
   const z=ZAPYTANIA.find(x=>x.re.test(q));
   if(!q.trim()){$('#wyniki').innerHTML='';return}
   if(!z){$('#wyniki').innerHTML=`<div class="banner">W makiecie działają podpowiedzi powyżej. W prawdziwej wersji system przeszuka wszystkie maile skrzynki, także przeczytane.</div>`;return}
-  const l=z.ids.map(i=>MAILE.find(m=>m.id===i)).filter(Boolean);
+  const l=z.ids.map(i=>MAILE.find(m=>m.id===i)).filter(m=>m&&(zakres==='wszystkie'||(!m.przecz&&!m.zalatwione)));
   $('#wyniki').innerHTML=`<div class="zrozumialem"><span class="caps">Szukam:</span>${z.rozumiem.map(r=>`<span class="pill">${r}</span>`).join('')}
-    <span class="muted">· ${l.length} wyniki w 2 512 nieodczytanych · 0,8 s</span></div>
-    <div class="grupa">${l.map(m=>wierszMaila(m)).join('')}</div>`;
-  $('#wyniki .grupa .mail').style.borderTop='1px solid var(--border)';
-  $('#wyniki').querySelectorAll('.mail').forEach(el=>el.onclick=()=>doMaila(+el.dataset.id));
+    <span class="muted">· ${l.length} ${wynikow(l.length)} ${zakres==='wszystkie'?'we wszystkich mailach':'w nieodczytanych'} · 0,8 s</span></div>
+    ${l.length?`<div class="grupa">${l.map(m=>wierszMaila(m,true)).join('')}</div>`:'<div class="pusto">Brak wyników w nieodczytanych. Spróbuj „Wszystkich mailach”.</div>'}`;
+  const p=$('#wyniki .grupa .mail');if(p)p.style.borderTop='1px solid var(--border)';
+  $('#wyniki').querySelectorAll('.mail').forEach(el=>el.onclick=()=>{const m=MAILE.find(x=>x.id===+el.dataset.id);
+    if(m.przecz||m.zalatwione)toast('W prawdziwej wersji: otwiera ten mail w Gmailu (nowa karta).');else doMaila(m.id)});
 }
 $('#f-szukaj').onsubmit=e=>{e.preventDefault();szukaj($('#q').value)};
+document.querySelectorAll('#seg-zakres button').forEach(b=>b.onclick=()=>{zakres=b.dataset.z;ustawZakres();szukaj($('#q').value)});
 document.querySelectorAll('#podp button').forEach(b=>b.onclick=()=>{$('#q').value=b.textContent;szukaj(b.textContent)});
 
 /* ======== REGUŁY ======== */
@@ -587,23 +645,25 @@ const PHONE = matchMedia('(max-width:900px)');
 const ARROW = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>';
 const TOUR = [
   {view:'wazne', sel:'.menu .skrzynka', fallback:'.menu .glowa', title:'Twoja skrzynka',
-   text:'Ponad 2 500 nieodczytanych maili w ksiegowosc@. System sprawdza skrzynkę co 15 minut i tylko ją czyta: niczego nie usuwa, nie wysyła i nie oznacza jako przeczytane. W Gmailu wszystko zostaje po staremu.'},
+   text:'Ponad 2 500 nieodczytanych maili w ksiegowosc@. System sprawdza skrzynkę co 15 minut. Niczego nie usuwa i nie wysyła — w Gmailu zmienia tylko jedno: mail, który oznaczysz jako załatwiony, staje się przeczytany.'},
   {view:'wazne', sel:'#liczniki', title:'Ważne dziś',
-   text:'Zamiast 2 512 maili — 12 ważnych. Liczniki mówią, ile jest pilnych, ile faktur do zapłaty w 7 dni i ile spraw od Zarządu, windykacji i banków.'},
+   text:'Zamiast 2 512 maili — 14 ważnych. Liczniki mówią, ile jest pilnych i odłożonych, ile faktur do zapłaty w 7 dni i ile spraw od Zarządu, windykacji i banków.'},
   {view:'wazne', sel:'#lista .grupa:first-child', title:'Najpierw to',
    text:'Na górze to, co jest po terminie albo pilne — czerwony pasek. Przy każdym mailu „Dlaczego ważne”: nadawca albo słowa, które o tym zdecydowały.'},
   {view:'wazne', run:()=>pokaz(102), sel:'#detal', title:'Mail i faktura w jednym miejscu',
    text:'Kliknij mail, a zobaczysz fragment z wyróżnionymi słowami i dane z faktury PDF: kontrahenta, kwotę, termin. Tu ostrzeżenie: rachunek inny niż na poprzednich fakturach, a bank właśnie odrzucił przelew.'},
   {view:'wazne', run:()=>pokaz(102), sel:'#detal .akcje', title:'Decydujesz Ty',
-   text:'„Otwórz w Gmailu” otwiera oryginał. „Załatwione” zdejmuje mail z listy. „Nieważne” uczy system, że podobne maile są mniej ważne. Co zrobić ze sprawą — decydujesz zawsze Ty.'},
-  {view:'wazne', run:()=>{MAILE.find(m=>m.id===5).zalatwione=true;rysuj();pokaz(null)}, sel:['#liczniki .licznik:first-child','#lista .grupa:first-child'], title:'Po „Załatwione”',
-   text:'Przypomnienie od Tkalni Nova załatwione: zniknęło z listy, licznik spadł z 12 do 11. W Gmailu nic się nie zmieniło.'},
+   text:'„Otwórz w Gmailu” otwiera oryginał. „Załatwione” zdejmuje mail z listy i oznacza go w Gmailu jako przeczytany. „Przypomnij za” odkłada sprawę na 7, 14, 21 albo 30 dni. „Nieważne” uczy system, że podobne maile są mniej ważne.'},
+  {view:'wazne', run:()=>{const m=MAILE.find(m=>m.id===5);m.zalatwione=true;m.przecz=true;rysuj();pokaz(null)}, sel:['#liczniki .licznik:first-child','#lista .grupa:first-child'], title:'Po „Załatwione”',
+   text:'Przypomnienie od Tkalni Nova załatwione: zniknęło z listy, licznik spadł z 14 do 13, a w Gmailu mail jest już przeczytany — nieodczytanych jest 2 511.'},
+  {view:'wazne', run:()=>{filtr='odlozone';rysuj()}, sel:['#filtry','#lista .grupa:first-child'], title:'Przypomnij później',
+   text:'Gwarancja wygasa w lutym, a wniosek składa się w styczniu? „Przypomnij za” chowa mail z listy i przywraca go w wybranym dniu. Odłożone sprawy są pod „Odłożone” — w Gmailu zostają nieprzeczytane.'},
   {view:'faktury', sel:['#suma-fakt','#tbl-fakt'], title:'Faktury',
-   text:'Wszystkie faktury z nieodczytanych maili w jednej tabeli, od najbliższego terminu. Na górze sumy: ile po terminie, ile do zapłaty w 7 dni.'},
-  {view:'szukaj', run:()=>{$('#q').value='faktura od kuriera za listopad';szukaj($('#q').value)}, sel:['#f-szukaj','#wyniki'], title:'Szukaj sprawy',
-   text:'Napisz zwykłymi słowami, czego szukasz. System pokaże, jak zrozumiał pytanie (nadawca, rodzaj, okres), i od razu da wynik — bez przeglądania skrzynki.'},
+   text:'Wszystkie faktury z nieodczytanych maili w jednej tabeli, od najbliższego terminu. Na górze sumy: ile po terminie, ile do zapłaty w 7 dni. Euro i dolary mają osobne sumy — każda waluta w swoim wierszu.'},
+  {view:'szukaj', run:()=>{$('#q').value='faktura od kuriera za listopad';szukaj($('#q').value)}, sel:['#f-szukaj','.zakres','#wyniki'], title:'Szukaj sprawy',
+   text:'Napisz zwykłymi słowami, czego szukasz, i wybierz: tylko nieodczytane albo wszystkie maile. Przy każdym wyniku widać jego stan — nieodczytany, przeczytany, odłożony albo załatwiony.'},
   {view:'reguly', sel:'#reguly .regula:first-child', title:'Co jest ważne',
-   text:'Tu jest spisane, co jest dla Ciebie ważne: nadawcy i słowa dla każdej kategorii. Możesz wyłączyć kategorię albo dopisać nadawcę lub słowo — lista „Ważne dziś” od razu się zmieni.'},
+   text:'Tu jest spisane, co jest ważne: nadawcy i słowa dla każdej kategorii. Możesz wyłączyć kategorię albo dopisać nadawcę lub słowo — lista „Ważne dziś” od razu się zmieni.'},
 ];
 let DEMO = null;   // {przed: stan sprzed demo, i: bieżący krok}
 
@@ -611,16 +671,16 @@ function widok(v){document.querySelector(`.menu nav [data-widok="${v}"]`).click(
 function biezacyWidok(){return document.querySelector('.menu nav [aria-current="true"]').dataset.widok}
 function ustawSeg(){document.querySelectorAll('#seg-fakt button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===fFiltr))}
 function stanWyjsciowy(){
-  MAILE.forEach(m=>m.zalatwione=false);
+  MAILE.forEach(m=>{m.zalatwione=false;m.odlozony=m.odl0||null;m.przecz=!!m.przecz0});
   Object.keys(REGULY).forEach(k=>REGULY[k]=JSON.parse(JSON.stringify(REGULY0[k])));
-  filtr='wszystkie';fFiltr='wszystkie';fSort={k:'termin',dir:1};ustawSeg();
+  filtr='wszystkie';fFiltr='wszystkie';fSort={k:'termin',dir:1};ustawSeg();zakres='wszystkie';ustawZakres();
   $('#q').value='';$('#wyniki').innerHTML='';
   rysuj();pokaz(null);
 }
 function demoStart(){
   if(DEMO)return;
   localStorage.setItem('wazne-maile-demo-widziane','1');
-  DEMO={przed:{zal:MAILE.map(m=>!!m.zalatwione),reguly:JSON.parse(JSON.stringify(REGULY)),filtr,fFiltr,fSort:{...fSort},wybrany,
+  DEMO={przed:{zal:MAILE.map(m=>[!!m.zalatwione,m.odlozony,!!m.przecz]),zakres,reguly:JSON.parse(JSON.stringify(REGULY)),filtr,fFiltr,fSort:{...fSort},wybrany,
     widok:biezacyWidok(),q:$('#q').value,wyniki:$('#wyniki').innerHTML,y:scrollY},i:null};
   document.documentElement.classList.add('w-demo');
   oknoD('Demo: <span class="t-hl">ważne maile w 2 minuty</span>',
@@ -632,7 +692,7 @@ function demoStart(){
 function demoKoniec(){
   if(!DEMO)return;
   const p=DEMO.przed;DEMO=null;
-  MAILE.forEach((m,i)=>m.zalatwione=p.zal[i]);
+  MAILE.forEach((m,i)=>{[m.zalatwione,m.odlozony,m.przecz]=p.zal[i]});zakres=p.zakres;ustawZakres();
   Object.keys(REGULY).forEach(k=>REGULY[k]=p.reguly[k]);
   filtr=p.filtr;fFiltr=p.fFiltr;fSort=p.fSort;ustawSeg();
   $('#q').value=p.q;
